@@ -17,13 +17,17 @@ spec:
   chart:
     spec:
       chart: kubeopencode
-      version: "0.1.9"
+      version: "0.2.0"
       sourceRef:
         kind: HelmRepository
         name: kubeopencode
         namespace: flux-system
   values:
     controller:
+      image:
+        repository: ghcr.io/xnok/kubeopencode
+        tag: "latest"
+        pullPolicy: Always
       replicas: 1
       resources:
         limits:
@@ -34,6 +38,10 @@ spec:
           memory: 128Mi
     server:
       enabled: true
+      image:
+        repository: ghcr.io/xnok/kubeopencode
+        tag: "latest"
+        pullPolicy: Always
       service:
         type: ClusterIP
         port: 2746
