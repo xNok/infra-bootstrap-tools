@@ -1,0 +1,44 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ziti-kyverno-ui-exposer
+  namespace: openziti
+---
+# Re-run via: kubectl delete job ziti-expose-kyverno-ui -n openziti
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ziti-expose-kyverno-ui
+  namespace: openziti
+spec:
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      serviceAccountName: ziti-kyverno-ui-exposer
+      restartPolicy: OnFailure
+      containers:
+        - name: ziti-expose-kyverno-ui
+          image: docker.io/openziti/ziti-cli:0.34.1
+          command:
+            - /bin/sh
+            - /scripts/expose-kyverno-ui.sh
+          env:
+            - name: ZITI_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: openziti-ziti-controller-admin-secret
+                  key: admin-user
+            - name: ZITI_ADMIN_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: openziti-ziti-controller-admin-secret
+                  key: admin-password
+          volumeMounts:
+            - name: script-volume
+              mountPath: /scripts
+      volumes:
+        - name: script-volume
+          configMap:
+            name: ziti-expose-kyverno-ui-script
+            defaultMode: 0755
