@@ -6,6 +6,8 @@ resources:
   - helm-repo.yaml
   - kyverno.yaml
   - kyverno-policies.yaml
+  - policy-reporter.yaml
+  - ziti-service-job.yaml
 
 generatorOptions:
   disableNameSuffixHash: true
@@ -21,3 +23,11 @@ configMapGenerator:
     namespace: flux-system
     files:
       - values.yaml=values/default-kyverno-policies.values.yaml
+  - name: default-policy-reporter-values
+    namespace: flux-system
+    files:
+      - values.yaml=values/default-policy-reporter.values.yaml
+  - name: ziti-expose-kyverno-ui-script
+    namespace: openziti
+    files:
+      - expose-kyverno-ui.sh=scripts/expose-kyverno-ui.sh

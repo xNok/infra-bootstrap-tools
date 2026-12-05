@@ -303,10 +303,26 @@ verify_kyverno_stack() {
   info "Waiting for kyverno-policies HelmRelease to become ready..."
   wait_ready "helmrelease/kyverno-policies" "flux-system" "5m"
 
+  info "Waiting for policy-reporter HelmRelease to become ready..."
+  wait_ready "helmrelease/policy-reporter" "flux-system" "5m"
+
   info "Verifying kyverno pods are healthy and running..."
   kubectl wait --for=condition=ready pod --all -n kyverno --timeout=5m
   kubectl get pods -n kyverno
   success "Kyverno stack verified successfully."
+}
+
+verify_kyverno_ziti_exposure() {
+  info "Waiting for ziti-expose-kyverno-ui job to complete..."
+  kubectl wait --for=condition=complete job/ziti-expose-kyverno-ui -n openziti --timeout=5m || {
+    error "ziti-expose-kyverno-ui job failed!"
+    echo "=== EXPOSE KYVERNO UI JOB LOGS ==="
+    kubectl logs -n openziti -l job-name=ziti-expose-kyverno-ui --all-containers=true --tail=-1 || true
+    echo "=== EXPOSE KYVERNO UI JOB DESCRIBE ==="
+    kubectl describe job ziti-expose-kyverno-ui -n openziti || true
+    exit 1
+  }
+  success "ziti-expose-kyverno-ui job completed successfully."
 }
 
 # --- Main Routine ---
@@ -320,6 +336,7 @@ main() {
   verify_infra_addons
   verify_kyverno_stack
   verify_openziti_stack
+  verify_kyverno_ziti_exposure
   verify_keycloak_stack
 
   echo -e "\n${GREEN}${BOLD}  ✔  Flux D2 bootstrap test completed successfully!${RESET}\n"

@@ -1,0 +1,7 @@
+# Default component values for Policy Reporter (Kyverno UI).
+# Clusters can override these values via ${CLUSTER_NAME}-policy-reporter-values.
+ui:
+  enabled: true
+plugin:
+  kyverno:
+    enabled: true
