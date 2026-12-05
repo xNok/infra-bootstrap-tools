@@ -1,0 +1,14 @@
+# Kustomize strategic merge patch for zero-downtime Path B (In-Place Adopt).
+# Adopts an existing `ziti-router` entity managed by the official ziti-router HelmRelease
+# without spinning up a competing Deployment.
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiRouter
+metadata:
+  name: ziti-router
+spec:
+  managementPolicy: Adopt
+  $patch: replace
+  zitiName: ziti-router
+  deletionPolicy: Orphan
+  tunnelerEnabled: true
+  advertisedAddress: ziti-router.openziti.svc.cluster.local

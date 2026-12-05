@@ -1,0 +1,22 @@
+# Example ZitiJwtSigner for Auth0 (K3s production).
+# Replaces the Auth0 branch of ext-jwt-signer-job.yaml + configure-ext-jwt.sh.
+#
+# Notes:
+# - CRD CEL validation requires jwksEndpoint.url to start with https://.
+# - By default (createAuthPolicy: true), ZitiJwtSigner also creates an auth policy named "auth0".
+# - For Path B (In-Place Adopt of an existing "auth0" signer), change managementPolicy to Adopt.
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiJwtSigner
+metadata:
+  name: auth0
+spec:
+  zitiName: auth0
+  managementPolicy: Manage
+  deletionPolicy: Orphan
+  audience: "${AUTH0_AUDIENCE}"
+  claimsProperty: email
+  useExternalId: true
+  keys:
+    jwksEndpoint:
+      issuer: "${AUTH0_ISSUER}"
+      url: "${AUTH0_JWKS_ENDPOINT}"
