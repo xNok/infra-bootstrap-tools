@@ -1,5 +1,11 @@
 # kubernetes-apps
 
+## 0.3.0
+
+### Minor Changes
+
+- c2d100a: Upgrade KubeOpenCode to the `xNok/kubeopencode` fork (`0.2.0` Helm chart from `oci://ghcr.io/xnok/helm-charts`, `ghcr.io/xnok/kubeopencode:latest` controller/server images, and `ghcr.io/xnok/kubeopencode-agent-*` OpenCode 2.x agent images).
+
 ## 0.2.4
 
 ### Patch Changes
