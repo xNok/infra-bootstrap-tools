@@ -40,6 +40,8 @@ kind: Job
 metadata:
   name: ziti-operator-cred-sync
   namespace: openziti
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   ttlSecondsAfterFinished: 600
   template:
