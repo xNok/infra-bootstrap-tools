@@ -2,9 +2,6 @@
     "name": "ansible-collection-infra-bootstrap-tools",
     "private": true,
     "version": "1.2.2",
-    "workspaces": [
-        "roles/*"
-    ],
     "dependencies": {
         "ansible-role-docker": "0.0.2",
         "ansible-role-docker-swarm-app-caddy": "0.0.1",
@@ -15,6 +12,7 @@
         "ansible-role-docker-swarm-plugin-rclone": "0.0.1",
         "ansible-role-terraform-aws": "0.1.0",
         "ansible-role-terraform-digitalocean": "0.2.0",
+        "ansible-role-terraform-gcp": "0.3.0",
         "ansible-role-utils-affected-roles": "0.0.3",
         "ansible-role-utils-rotate-docker-configs": "0.0.1",
         "ansible-role-utils-rotate-docker-secrets": "0.0.1",

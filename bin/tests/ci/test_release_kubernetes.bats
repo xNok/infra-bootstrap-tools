@@ -57,3 +57,29 @@ teardown() {
   run grep "\`1.0.0\`" "$GITHUB_STEP_SUMMARY"
   [ "$status" -eq 0 ]
 }
+
+@test "script signs OCI artifact with cosign when available" {
+  cat << 'EOF' > "$TEST_TEMP_DIR/bin/flux"
+#!/bin/bash
+echo "flux $@" >> "$TEST_TEMP_DIR/flux_calls.log"
+if [[ "$1" == "push" ]]; then
+  echo "✔ artifact pushed to ghcr.io/testowner/manifests/kubernetes/infra-addons@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+fi
+EOF
+  chmod +x "$TEST_TEMP_DIR/bin/flux"
+
+  cat << 'EOF' > "$TEST_TEMP_DIR/bin/cosign"
+#!/bin/bash
+echo "cosign $@" >> "$TEST_TEMP_DIR/cosign_calls.log"
+EOF
+  chmod +x "$TEST_TEMP_DIR/bin/cosign"
+
+  run "$SCRIPT" "TestOwner" "kubernetes-infra-addons@1.0.0" "kubernetes" "https://github.com/repo"
+  [ "$status" -eq 0 ]
+
+  run cat "$TEST_TEMP_DIR/cosign_calls.log"
+  [[ "${lines[0]}" == "cosign sign --yes ghcr.io/testowner/manifests/kubernetes/infra-addons@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" ]]
+
+  run grep "Cosign Signature" "$GITHUB_STEP_SUMMARY"
+  [ "$status" -eq 0 ]
+}

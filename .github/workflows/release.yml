@@ -16,6 +16,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     with:
       release_tag: ${{ github.ref_name }}
       package_dir: 'agentic'
@@ -27,6 +28,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     with:
       release_tag: ${{ github.ref_name }}
       stacks_dir: 'stacks'
@@ -37,6 +39,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     with:
       release_tag: ${{ github.ref_name }}
       collection_dir: 'ansible'
@@ -49,6 +52,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     with:
       release_tag: ${{ github.ref_name }}
       package_dir: 'kubernetes'
@@ -57,6 +61,10 @@ jobs:
   publish-kubernetes-apps:
     if: startsWith(github.ref_name, 'kubernetes-apps@')
     uses: ./.github/workflows/release-kubernetes.yml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     with:
       release_tag: ${{ github.ref_name }}
       package_dir: 'kubernetes'

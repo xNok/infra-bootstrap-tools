@@ -1,2 +1,4 @@
 variables:
   - name: Name
+    description: Name of the Ansible role (snake_case, e.g., my_service)
+    type: string

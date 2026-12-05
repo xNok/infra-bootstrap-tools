@@ -11,12 +11,16 @@ on:
       - reopened
     paths:
       - 'website/**'
+      - '**/CHANGELOG.md'
+      - '**/package.json'
       - '.github/workflows/website.yml'
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
     paths:
       - 'website/**'
+      - '**/CHANGELOG.md'
+      - '**/package.json'
       - '.github/workflows/website.yml'
 
   # Allows you to run this workflow manually from the Actions tab
@@ -65,6 +69,9 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Generate Release Pages
+        run: ./bin/ci/generate-release-pages.sh
 
       - name: Build Website
         env:

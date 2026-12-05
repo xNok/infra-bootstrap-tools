@@ -49,22 +49,30 @@ package.json               # Root package with workspaces
 ### Workflow Files
 ```
 .github/workflows/
-├── changesets.yml                    # Main Changeset workflow
-├── ansible-collection-publish.yml    # Ansible Galaxy publishing
-├── python-package-publish.yml        # Python package publishing
-└── stacks-package-release.yml        # Docker stacks packaging
+├── release.yml                       # Central tag-based publish router
+├── release-changeset.yml             # Main Changeset PR & tag workflow
+├── release-ansible.yml               # Ansible Galaxy publishing
+├── release-python.yml                # Python package publishing
+├── release-stacks.yml                # Docker stacks packaging
+├── release-kubernetes.yml            # Kubernetes OCI artifact publishing
+└── release-docker.yml                # Caddy & OpenZiti bootstrap Docker images
 ```
 
 ### Package Metadata
 ```
 Managed Packages:
-├── ansible/package.json              # Ansible collection (xnok.infra_bootstrap_tools)
-├── agentic/package.json              # Python package (infra-bootstrap-tools-agentic)
-├── stacks/package.json               # Stacks bundle (infra-bootstrap-tools-stacks)
-├── stacks/n8n/package.json          # Individual stack versions
-├── stacks/prefect/package.json
-├── stacks/openziti/package.json
-└── ansible/roles/*/package.json     # Individual role versions
+├── .boilerplates/package.json                # Boilerplate templates (infra-bootstrap-tools-boilerplates)
+├── agentic/package.json                      # Python package (infra-bootstrap-tools-agentic)
+├── ansible/package.json                      # Ansible collection (ansible-collection-infra-bootstrap-tools)
+├── ansible/roles/*/package.json              # Individual role versions (18 roles)
+├── kubernetes/package.json                   # Kubernetes domain (infra-bootstrap-tools-kubernetes)
+├── kubernetes/apps/package.json              # Kubernetes apps (kubernetes-apps)
+├── kubernetes/fleet/package.json             # Kubernetes fleet configs (kubernetes-fleet)
+├── kubernetes/infra-addons/package.json      # Kubernetes addons (kubernetes-infra-addons)
+├── stacks/package.json                       # Stacks bundle (infra-bootstrap-tools-stacks)
+├── stacks/*/package.json                     # Individual stack versions (n8n, openziti, prefect)
+├── terraform/package.json                    # Terraform domain (infra-bootstrap-tools-terraform)
+└── terraform/*/package.json                  # Individual Terraform modules (aws-instance, digitalocean-droplet)
 ```
 
 ### Documentation
@@ -145,13 +153,16 @@ RELEASE.md                 # Complete release process documentation
 
 ### Tag Strategy
 
-Different packages use different tagging conventions:
+All Changeset-managed packages use `{name}@{version}` tagging:
 
 | Package Type | Tag Format | Example | Trigger |
 |--------------|------------|---------|---------|
-| **Root (Ansible)** | `v{version}` | `v1.0.0` | Root version bump |
-| **Python (Agentic)** | `{name}@{version}` | `infra-bootstrap-tools-agentic@0.1.1` | Agentic version bump |
-| **Stacks Bundle** | `{name}@{version}` | `infra-bootstrap-tools-stacks@1.0.3` | Stacks version bump |
+| **Ansible Collection** | `{name}@{version}` | `ansible-collection-infra-bootstrap-tools@1.2.2` | Collection or role bump |
+| **Python (Agentic)** | `{name}@{version}` | `infra-bootstrap-tools-agentic@0.1.2` | Agentic version bump |
+| **Stacks Bundle** | `{name}@{version}` | `infra-bootstrap-tools-stacks@1.0.4` | Stacks or child stack bump |
+| **Kubernetes** | `{name}@{version}` | `kubernetes-infra-addons@0.5.0`, `kubernetes-apps@0.3.0` | Kubernetes component bump |
+| **Terraform** | `{name}@{version}` | `infra-bootstrap-tools-terraform@0.1.0` | Terraform module bump |
+| **Boilerplates** | `{name}@{version}` | `infra-bootstrap-tools-boilerplates@0.1.0` | Boilerplates bump |
 
 ## Resources and Dependencies
 
@@ -333,11 +344,16 @@ When ready to release:
   "private": true,
   "name": "infra-bootstrap-tools",
   "workspaces": [
+    ".boilerplates",
     "agentic",
     "ansible",
     "ansible/roles/*",
+    "kubernetes",
+    "kubernetes/*",
     "stacks",
-    "stacks/*"
+    "stacks/*",
+    "terraform",
+    "terraform/*"
   ]
 }
 ```

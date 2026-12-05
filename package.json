@@ -7,12 +7,16 @@
   "author": "Alexandre Couedelo <nokwebspace@gmail.com>",
   "license": "MIT",
   "workspaces": [
-      "agentic",
-      "ansible",
-      "ansible/roles/*",
-      "stacks",
-      "stacks/*",
-      "kubernetes/*"
+    ".boilerplates",
+    "agentic",
+    "ansible",
+    "ansible/roles/*",
+    "kubernetes",
+    "kubernetes/*",
+    "stacks",
+    "stacks/*",
+    "terraform",
+    "terraform/*"
   ],
   "devDependencies": {
     "@changesets/cli": "^2.27.3"

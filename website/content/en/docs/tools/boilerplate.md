@@ -12,20 +12,28 @@ weight: 3
 Here's an example of how to use `boilerplate` to generate a new Ansible role from the template in this project:
 
 ```bash
-# Navigate to the directory where you want to create the new role
-cd ansible/roles/
-
-# Run boilerplate, pointing to the template and providing necessary variables
-boilerplate --template-url ../../.boilerplates/ansible-role/ --var role_name=my-new-role
+# Run boilerplate from the repository root, pointing to the template and providing necessary variables
+boilerplate \
+  --template-url .boilerplates/ansible-role \
+  --output-folder ./ansible/roles \
+  --var Name=my_new_role
 ```
 
-Make sure the example aligns with the project's actual boilerplate usage if possible, for example, by referencing the `.boilerplates/ansible-role/` path.
+You can also consume the templates directly via [Gruntwork Boilerplate Remote Templates](https://boilerplate.gruntwork.io/advanced/remote-templates/):
+
+```bash
+boilerplate \
+  --template-url "github.com/xNok/infra-bootstrap-tools//.boilerplates/ansible-role?ref=main" \
+  --output-folder ./ansible/roles \
+  --var Name=my_new_role
+```
 
 ## Usage in this Project
 
-This project uses Gruntwork Boilerplate to maintain consistency and speed up the creation of new components, particularly for Ansible roles.
+This project uses Gruntwork Boilerplate to maintain consistency and speed up the creation of new components (Ansible roles and Docker stacks). See [`.boilerplates/README.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/.boilerplates/README.md) for all available templates.
 
-*   **Ansible Role Template**: A template for new Ansible roles is located in `.boilerplates/ansible-role/`. This includes a standard directory structure, placeholder files, and common configuration.
-*   **Generating New Roles**: You can use the `boilerplate` CLI (installable via `./bin/bash/setup.sh boilerplate`) to generate a new Ansible role from this template.
+*   **Ansible Role Template**: Located in `.boilerplates/ansible-role/`. Includes a standard directory structure, placeholder files, and `package.json` for Changesets tracking.
+*   **Docker Stack Template**: Located in `.boilerplates/stack/`. Includes `README.md`, a local compose skeleton, and `package.json`.
+*   **Generating New Components**: You can use the `boilerplate` CLI (installable via `./bin/bash/setup.sh boilerplate`) to scaffold a new role or stack.
 
 This helps ensure that all Ansible roles follow a similar structure, making them easier to understand and maintain.

@@ -1,0 +1,5 @@
+{
+  "name": "terraform-digitalocean-droplet",
+  "private": true,
+  "version": "0.1.0"
+}

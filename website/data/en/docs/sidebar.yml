@@ -60,3 +60,20 @@
       path: tools/boilerplate
     - title: "Hugo Documentation Site"
       path: tools/hugo
+
+- title: Releases & Changelogs
+  pages:
+    - title: "Release Matrix & Verification"
+      path: releases/overview
+    - title: "Ansible Collection"
+      path: releases/ansible
+    - title: "Kubernetes & GitOps"
+      path: releases/kubernetes
+    - title: "Docker Stacks"
+      path: releases/stacks
+    - title: "Agentic Python"
+      path: releases/agentic
+    - title: "Terraform Modules"
+      path: releases/terraform
+    - title: "Boilerplates"
+      path: releases/boilerplates

@@ -138,8 +138,8 @@ This repository acts as an interactive curriculum for learning modern infrastruc
 * 👩 **[Running Ansible Playbooks via GitHub Actions](https://faun.pub/how-to-run-an-ansible-playbook-using-github-action-42430dec944)**: Automated CI/CD execution patterns.
 
 ### Level 2: Docker Swarm & Edge Ingress
-* 🧰 **[Disposable Local Test Environments with Vagrant](https://faun.pub/a-disposable-local-test-environment-is-essential-for-devops-sysadmin-af97fa8f3db0)**: Safe pre-flight playbook testing ([Companion Code](./.articles/1_vagrant_101)).
-* 🐳 **[Multi-Node Clustering on Docker Swarm with Ansible](https://faun.pub/experimenting-on-docker-swarm-with-vagrant-and-ansible-bcc2c79ba7c4)**: Raft quorums and overlay networks ([Companion Code](./.articles/2_docker_swarm_101)).
+* 🧰 **[Disposable Local Test Environments with Vagrant](https://faun.pub/a-disposable-local-test-environment-is-essential-for-devops-sysadmin-af97fa8f3db0)**: Safe pre-flight playbook testing ([Companion Code](./docs/4-archives/articles/1_vagrant_101)).
+* 🐳 **[Multi-Node Clustering on Docker Swarm with Ansible](https://faun.pub/experimenting-on-docker-swarm-with-vagrant-and-ansible-bcc2c79ba7c4)**: Raft quorums and overlay networks ([Companion Code](./docs/4-archives/articles/2_docker_swarm_101)).
 * 🏃‍♂️ **[Zero-Downtime Docker Secret Rotation with Ansible](https://medium.com/itnext/rotating-docker-swarm-secrets-with-ansible-cbaddfdd8ee9)**: Rolling container updates without secrets leaking to disk.
 * 🔒 **[Automated SSL & Ingress with Caddy](https://xnok.github.io/infra-bootstrap-tools/docs/caddy/)**: Reverse proxying, automated certificates, and OAuth portals.
 * 📊 **[Cluster Operations with Portainer](https://xnok.github.io/infra-bootstrap-tools/docs/portainer/)**: Visual management dashboards and container metrics.

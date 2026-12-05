@@ -11,8 +11,12 @@ TAG="$1"
 DIST_DIR="$2"
 
 if gh release view "$TAG" > /dev/null 2>&1; then
+  shopt -s nullglob
+  ASSETS=("$DIST_DIR"/*.zip "$DIST_DIR"/*.sigstore.json)
+  shopt -u nullglob
+
   gh release upload "$TAG" \
-    "$DIST_DIR"/*.zip \
+    "${ASSETS[@]}" \
     --clobber
 
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
