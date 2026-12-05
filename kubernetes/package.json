@@ -1,10 +1,10 @@
 {
   "name": "infra-bootstrap-tools-kubernetes",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "dependencies": {
     "kubernetes-apps": "0.3.0",
-    "kubernetes-fleet": "0.1.0",
+    "kubernetes-fleet": "0.1.1",
     "kubernetes-infra-addons": "0.5.0"
   }
 }
