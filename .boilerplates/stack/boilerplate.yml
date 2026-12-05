@@ -1,2 +1,4 @@
 variables:
   - name: Name
+    description: Name of the Docker stack (kebab-case, e.g., my-stack)
+    type: string

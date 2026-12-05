@@ -1,0 +1,6 @@
+{
+  "name": "infra-bootstrap-tools-boilerplates",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Gruntwork Boilerplate templates for infra-bootstrap-tools"
+}

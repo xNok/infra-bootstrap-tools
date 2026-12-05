@@ -22,7 +22,14 @@ ansible/playbooks/inventory/*
 ansible/xnok-infra_bootstrap_tools-*.tar.gz
 
 # node
-node_modules/stacks/openziti/secrets/ziti_admin_password
+node_modules/
+
+# openziti secrets
+stacks/openziti/secrets/ziti_admin_password
+
+# nix
+result
+result-*
 
 # direnv
 .direnv/

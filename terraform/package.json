@@ -1,0 +1,9 @@
+{
+  "name": "infra-bootstrap-tools-terraform",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "terraform-aws-instance": "0.1.0",
+    "terraform-digitalocean-droplet": "0.1.0"
+  }
+}
