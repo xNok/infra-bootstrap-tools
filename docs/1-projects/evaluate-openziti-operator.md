@@ -81,6 +81,8 @@ Note: Keep `ziti-controller` itself deployed via the official `openziti` Helm ch
    - **Guardrail**: Spike and verify all needed CRDs (`ZitiConnection`, `ZitiRouter`, `ZitiJwtSigner`, `ZitiApp`) in the local Kind integration suite (`make test-flux-d2`) against the current controller before deploying to K3s.
 3. **Local Kind Keycloak HTTP constraint**:
    - `ZitiJwtSigner` requires `https://` for `jwksEndpoint.url`. Verify whether to add TLS to the local Kind Keycloak deployment or configure `certPEM` in Kind tests.
+4. **Upstream `v0.4.0` `connection.managerCreates: true` bug**:
+   - `ZitiConnectionReconciler.SetupWithManager` only watches `ZitiConnection` events, so `ensureDefaultConnection` inside `Reconcile()` never triggers on a fresh cluster with zero `ZitiConnection` objects. Declare `ZitiConnection/default` explicitly in `components/openziti-operator/resources/connection.yaml` with `connection.create: false`.
 
 ---
 
