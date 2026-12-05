@@ -8,9 +8,9 @@ metadata:
     app.kubernetes.io/component: agent-template
 spec:
   # OpenCode container images
-  agentImage: ghcr.io/kubeopencode/kubeopencode-agent-opencode:latest
-  executorImage: ghcr.io/kubeopencode/kubeopencode-agent-devbox:latest
-  attachImage: ghcr.io/kubeopencode/kubeopencode-agent-attach:latest
+  agentImage: ghcr.io/xnok/kubeopencode-agent-opencode:latest
+  executorImage: ghcr.io/xnok/kubeopencode-agent-devbox:latest
+  attachImage: ghcr.io/xnok/kubeopencode-agent-attach:latest
 
   workspaceDir: /workspace
   serviceAccountName: kubeopencode-agent

@@ -6,4 +6,4 @@ metadata:
 spec:
   type: oci
   interval: 1h
-  url: oci://ghcr.io/kubeopencode/helm-charts
+  url: oci://ghcr.io/xnok/helm-charts

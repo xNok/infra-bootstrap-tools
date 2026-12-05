@@ -7,8 +7,9 @@ metadata:
     app.kubernetes.io/component: agent-template
 spec:
   # OpenCode runtime binary (init container) + devbox worker container
-  agentImage: quay.io/kubeopencode/kubeopencode-agent-opencode:latest
-  executorImage: quay.io/kubeopencode/kubeopencode-agent-devbox:latest
+  agentImage: ghcr.io/xnok/kubeopencode-agent-opencode:latest
+  executorImage: ghcr.io/xnok/kubeopencode-agent-devbox:latest
+  attachImage: ghcr.io/xnok/kubeopencode-agent-attach:latest
   workspaceDir: /workspace
   serviceAccountName: palette-agent-sa
   podSpec:
