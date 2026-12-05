@@ -19,9 +19,9 @@
 		{{ $prevPageHref := "" -}}
 		{{ $nextPageHref := "" -}}
 
-		{{ $url := split $.Permalink "/" -}}
-		{{ $urlPageSlug := index $url (sub (len $url) 2) -}}
-		{{ $isSectionIndex := eq $urlPageSlug $.Section -}}
+		{{ $sectionPath := strings.TrimRight "/" (printf "%s%s" site.Home.RelPermalink $.Section) -}}
+		{{ $currentPath := strings.TrimRight "/" $.RelPermalink -}}
+		{{ $isSectionIndex := eq $currentPath $sectionPath -}}
 		{{ $isActivePagePassed := false -}}
 		{{ $isNextPagePassed := false -}}
 
@@ -32,24 +32,24 @@
 
 			{{ range $page := $group.pages -}}
 				{{ $pageSlug := $page.title | urlize | replaceRE `\.` "-" -}}
-				{{ $isActivePage := or $isSectionIndex (eq $urlPageSlug $pageSlug) -}}
+				{{ if $page.path -}}
+					{{ $pageSlug = $page.path -}}
+				{{ else if $group.groupSection -}}
+					{{ $pageSlug = printf "%s/%s" $group.groupSection $pageSlug -}}
+				{{ end -}}
+				{{ $href := printf "%s%s/%s/" site.Home.RelPermalink $.Section (strings.Trim $pageSlug "/") -}}
+				{{ $isActivePage := or $isSectionIndex (eq $currentPath (strings.TrimRight "/" $href)) -}}
 
 				{{ if $isActivePagePassed -}}
 					{{ $nextPageTitle = $page.title -}}
-					{{ $nextPageHref = printf "%s%s/%s/" site.Home.Permalink $.Section $pageSlug -}}
-                    {{ if $group.groupSection }}
-					  {{ $nextPageHref = printf "%s%s/%s/%s/" site.Home.Permalink $.Section $group.groupSection $pageSlug -}}
-                    {{ end }}
+					{{ $nextPageHref = $href -}}
 					{{ $isNextPagePassed = true -}}
 					{{ break -}}
 				{{ else if $isActivePage -}}
 					{{ $isActivePagePassed = true -}}
 				{{ else -}}
 					{{ $prevPageTitle = $page.title -}}
-					{{ $prevPageHref = printf "%s%s/%s/" site.Home.Permalink $.Section $pageSlug -}}
-                    {{ if $group.groupSection }}
-                        {{ $prevPageHref = printf "%s%s/%s/%s/" site.Home.Permalink $.Section $group.groupSection $pageSlug -}}
-                    {{ end }}
+					{{ $prevPageHref = $href -}}
 				{{ end -}}
 			{{ end -}}
 		{{ end -}}
