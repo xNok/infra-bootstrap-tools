@@ -48,7 +48,7 @@ spec:
         namespace: tenant-<< inputs.name >>
       rules:
         - apiGroups: ["kubeopencode.io"]
-          resources: ["agents", "agents/status", "agents/finalizers", "agenttemplates", "crontasks", "tasks", "tasks/status", "tasks/finalizers"]
+          resources: ["agents", "agents/status", "agents/finalizers", "agenttemplates", "crontasks", "registries", "registries/status", "registries/finalizers", "tasks", "tasks/status", "tasks/finalizers"]
           verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
         - apiGroups: [""]
           resources: ["configmaps"]
@@ -83,6 +83,9 @@ spec:
             - agents/finalizers
             - agenttemplates
             - crontasks
+            - registries
+            - registries/status
+            - registries/finalizers
             - tasks
             - tasks/status
             - tasks/finalizers

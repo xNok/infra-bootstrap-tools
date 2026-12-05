@@ -254,7 +254,7 @@ spec:
         namespace: tenant-<< inputs.name >>
       rules:
         - apiGroups: ["kubeopencode.io"]
-          resources: ["agents", "agents/status", "agents/finalizers", "agenttemplates", "crontasks", "tasks", "tasks/status", "tasks/finalizers"]
+          resources: ["agents", "agents/status", "agents/finalizers", "agenttemplates", "crontasks", "registries", "registries/status", "registries/finalizers", "tasks", "tasks/status", "tasks/finalizers"]
           verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
         - apiGroups: [""]
           resources: ["configmaps"]
@@ -289,6 +289,9 @@ spec:
             - agents/finalizers
             - agenttemplates
             - crontasks
+            - registries
+            - registries/status
+            - registries/finalizers
             - tasks
             - tasks/status
             - tasks/finalizers
@@ -799,6 +802,7 @@ Direct cluster reconciliation and server dry-run validation against the live clu
 | **5. Cross-Namespace Patch Selection** | Upstream base declared `tenant-cncf-landscape`; Kustomize patch failed to match target. | Switched to Kustomize `target: {kind: AgentTemplate, name: ...}` selector with root `namespace:` transformation. |
 | **6. Agent Pod ServiceAccount Missing** | KubeOpenCode `AgentTemplate` defaulted to `serviceAccountName: kubeopencode-agent`. Pod creation failed with `forbidden: error looking up service account .../kubeopencode-agent: not found`. Because tenant applier is restricted to `kubeopencode.io/*` and cannot create RBAC/ServiceAccounts, the Platform Admin / `ResourceSet` factory must stamp out the runtime identity (`ServiceAccount/kubeopencode-agent` + `Role` + `RoleBinding`) in the security envelope. | Added `kubeopencode-agent` ServiceAccount, scoped Role, and RoleBinding directly to the `ResourceSet` factory in `tenants.yaml`. |
 | **7. Pod Security Standard Enforcement** | Namespace labeled `pod-security.kubernetes.io/enforce: restricted` rejected Agent pod creation: `violates PodSecurity restricted:latest: runAsNonRoot != true (pod or containers opencode-init, context-init, git-init-0, git-sync-0 must set securityContext.runAsNonRoot=true)`. | Changed `enforce:` to `baseline` while keeping `audit: restricted` and `warn: restricted` in `tenants.yaml`. |
+| **8. Missing `registries` RBAC Permissions** | Flux dry-run failed with `Forbidden`: `tenant-cncf-landscape-a-to-z-applier` could not patch `registries.kubeopencode.io` because `registries` was omitted from the `kubeopencode.io` resource list. | Added `registries`, `registries/status`, and `registries/finalizers` to both `tenant-<< inputs.name >>-applier-role` and `kubeopencode-controller-tenant-role` in `tenants.yaml`. |
 
 ### B. Live Cluster Status & Verification
 
