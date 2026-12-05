@@ -49,11 +49,13 @@ Repository-wide cleanup focused on:
 - **Root scripts:** Move `test_caddy.sh` and `test_xcaddy.sh` to `ansible/roles/docker_swarm_app_caddy/assets/`.
 - **`.gitpod.yml`:** Keep untouched for now.
 - **New Changesets packages:** Track `kubernetes/` (parent + `fleet`), `terraform/` (parent + 2 modules), and `.boilerplates/`.
+- **`.articles/` & `.jules/`:** Archive `.articles/` to `docs/4-archives/articles/` and delete `.jules/`.
 
 ## Execution Checklist
 - [x] Rebase `let_go_some_cleanup` onto `origin/main`
 - [x] Fix `.gitignore` and untrack `node_modules/` (`0` tracked files remaining)
 - [x] Relocate `test_caddy.sh` and `test_xcaddy.sh` and update doc references
+- [x] Archive `.articles/` to `docs/4-archives/articles/` (updating `README.md`) and remove `.jules/`
 - [x] Fix `.boilerplates/` layout, add `README.md` + `package.json`, fix website boilerplate doc
 - [x] Wire hierarchical `package.json` files for `ansible`, `stacks`, `kubernetes`, `terraform`, `.boilerplates`, sync manifests, and fix `release.yml`
 - [x] Update `RELEASE.md` and `docs/1-projects/changeset-release-mgmt.md`
