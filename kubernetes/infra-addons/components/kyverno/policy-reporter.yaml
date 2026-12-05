@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: policy-reporter
+  namespace: flux-system
+spec:
+  releaseName: policy-reporter
+  targetNamespace: kyverno
+  interval: 1h
+  dependsOn:
+    - name: kyverno
+      namespace: flux-system
+  chart:
+    spec:
+      chart: policy-reporter
+      version: "3.11.2"
+      sourceRef:
+        kind: HelmRepository
+        name: policy-reporter
+        namespace: flux-system
+  install:
+    createNamespace: true
+  valuesFrom:
+    - kind: ConfigMap
+      name: default-policy-reporter-values
+    - kind: ConfigMap
+      name: ${CLUSTER_NAME}-policy-reporter-values
+      optional: true
