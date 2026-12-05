@@ -8,8 +8,13 @@ else
 fi
 
 if gh release view "$TAG" > /dev/null 2>&1; then
+  ASSETS=("$ASSET_PATH")
+  if [ -f "${ASSET_PATH}.sigstore.json" ]; then
+    ASSETS+=("${ASSET_PATH}.sigstore.json")
+  fi
+
   gh release upload "$TAG" \
-    "$ASSET_PATH" \
+    "${ASSETS[@]}" \
     --clobber
 
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

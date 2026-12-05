@@ -50,6 +50,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     steps:
       - name: Checkout Repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -83,6 +84,16 @@ jobs:
         env:
           COLLECTION_DIR: ${{ inputs.collection_dir || 'ansible' }}
         run: ./bin/ci/build-ansible-collection.sh
+
+      - name: Install cosign
+        if: ${{ !(inputs.dry_run || github.event.inputs.dry_run) }}
+        uses: sigstore/cosign-installer@d7d6bc7722e3daa8354c50bcb52f4837da5e9b6a # v3.8.1
+        with:
+          cosign-release: 'v2.2.2'
+
+      - name: Sign Ansible Collection
+        if: ${{ !(inputs.dry_run || github.event.inputs.dry_run) }}
+        run: ./bin/ci/sign-release-blob.sh "${{ steps.build.outputs.TARBALL }}"
 
       - name: Publish collection to Ansible Galaxy
         if: ${{ !(inputs.dry_run || github.event.inputs.dry_run) }}

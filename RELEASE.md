@@ -1,37 +1,56 @@
 # Release Management for infra-bootstrap-tools Monorepo
 
-This document describes the release process for the infra-bootstrap-tools monorepo, which contains multiple package types managed through [Changesets](https://github.com/changesets/changesets).
+This document describes the release and versioning architecture for the `infra-bootstrap-tools` monorepo, managed with [Changesets](https://github.com/changesets/changesets) and Yarn workspaces.
 
 ## Overview
 
-The monorepo uses Changesets for version management and automated releases. Different package types have specialized publishing workflows that are triggered by Changeset releases.
+The monorepo uses **per-domain hierarchical versioning**:
+- Each top-level domain (`ansible`, `agentic`, `stacks`, `kubernetes`, `terraform`, `.boilerplates`) is versioned independently (no global umbrella bump on root `package.json`).
+- Composite domains (`ansible`, `stacks`, `kubernetes`, `terraform`) declare their child workspaces in `dependencies` with `updateInternalDependencies: "patch"` in [`.changeset/config.json`](.changeset/config.json), so bumping a child automatically cascades a patch bump and changelog entry to its parent domain.
 
-## Package Types
+## Package Hierarchy
 
-### 1. Ansible Collection (`ansible/`)
-- **Package Name**: `xnok.infra_bootstrap_tools`
-- **Published To**: Ansible Galaxy
-- **Workflow**: `.github/workflows/ansible-collection-publish.yml`
-- **Trigger**: Git tags matching `v*` (e.g., `v1.0.0`)
-- **Published By**: Ansible Galaxy publishing action
+| Domain | Parent Package (`tag` prefix) | Child Packages | Publish Target |
+| :--- | :--- | :--- | :--- |
+| **Ansible** | `ansible-collection-infra-bootstrap-tools` (`ansible/`) | `ansible/roles/*` (`ansible-role-*`, 18 roles) | Ansible Galaxy + GitHub Release tarball |
+| **Agentic** | `infra-bootstrap-tools-agentic` (`agentic/`) | — | GitHub Releases (wheel & sdist) |
+| **Stacks** | `infra-bootstrap-tools-stacks` (`stacks/`) | `stacks/*` (`docker-stack-n8n`, `docker-stack-openziti`, `docker-stack-prefect`) | GitHub Releases (zip archives) |
+| **Kubernetes** | `infra-bootstrap-tools-kubernetes` (`kubernetes/`) | `kubernetes-apps`, `kubernetes-fleet`, `kubernetes-infra-addons` | GHCR Flux OCI artifacts (`kubernetes-apps@*`, `kubernetes-infra-addons@*`) |
+| **Terraform** | `infra-bootstrap-tools-terraform` (`terraform/`) | `terraform-aws-instance`, `terraform-digitalocean-droplet` | Git tag + Changelog (version-tracked) |
+| **Boilerplates** | `infra-bootstrap-tools-boilerplates` (`.boilerplates/`) | — | Git tag (`?ref=` for remote Gruntwork templates) |
+| **Docker Images** | `caddy@*`, `openziti-bootstrap@*` | — | GHCR container registry (cosign-signed) |
 
-### 2. Python Package (`agentic/`)
-- **Package Name**: `infra-bootstrap-tools-agentic`
-- **Published To**: GitHub Releases (as wheel and source distribution)
-- **Workflow**: `.github/workflows/python-package-publish.yml`
-- **Trigger**: Releases with tags matching `infra-bootstrap-tools-agentic@*`
-- **Published By**: Python build system, uploaded to GitHub Release
+All packages are marked `"private": true` with `privatePackages: { "version": true, "tag": true }` so Changesets skips npm publishing while still bumping versions, updating `CHANGELOG.md` files, and creating `<package-name>@<version>` Git tags and GitHub Releases.
 
-### 3. Docker Stacks (`stacks/`)
-- **Package Name**: `infra-bootstrap-tools-stacks`
-- **Published To**: GitHub Releases (as zip archives)
-- **Workflow**: `.github/workflows/stacks-package-release.yml`
-- **Trigger**: Releases with tags matching `infra-bootstrap-tools-stacks@*`
-- **Published By**: Zip archives uploaded to GitHub Release
+## Workflows
 
-### 4. NPM Packages (Ansible roles and stacks)
-- **Published To**: Not published (all marked as `"private": true`)
-- **Purpose**: Version management and changelog generation only
+Tag pushes are routed by the central orchestrator [`.github/workflows/release.yml`](.github/workflows/release.yml):
+
+- [`.github/workflows/release-changeset.yml`](.github/workflows/release-changeset.yml): Runs on push to `main`; creates/updates the "Version Packages" PR and publishes tags/releases via `yarn release` when merged.
+- [`.github/workflows/release-ansible.yml`](.github/workflows/release-ansible.yml): Triggered by `ansible-collection-infra-bootstrap-tools@*`; updates `ansible/galaxy.yml`, builds the collection, signs the `.tar.gz` with Cosign (`sign-release-blob.sh`), publishes to Ansible Galaxy, and uploads the tarball + `.sigstore.json` bundle to GitHub Releases.
+- [`.github/workflows/release-python.yml`](.github/workflows/release-python.yml): Triggered by `infra-bootstrap-tools-agentic@*`; updates `agentic/pyproject.toml`, builds wheel/sdist, signs artifacts with Cosign (`sign-release-blob.sh`), and uploads distributions + `.sigstore.json` bundles to GitHub Releases.
+- [`.github/workflows/release-stacks.yml`](.github/workflows/release-stacks.yml): Triggered by `infra-bootstrap-tools-stacks@*`; packages individual and bundled stack zips, signs `.zip` archives with Cosign (`sign-release-blob.sh`), and uploads archives + `.sigstore.json` bundles to GitHub Releases.
+- [`.github/workflows/release-kubernetes.yml`](.github/workflows/release-kubernetes.yml): Triggered by `kubernetes-infra-addons@*` or `kubernetes-apps@*`; publishes Flux OCI artifacts to GHCR and signs them with Cosign (`cosign sign --yes`).
+- [`.github/workflows/release-docker.yml`](.github/workflows/release-docker.yml): Triggered by `caddy@*` or `openziti-bootstrap@*`; builds, pushes, and cosign-signs Docker images to GHCR.
+
+## Verifying Cosign Release Signatures
+
+All release artifacts use Sigstore **Cosign** keyless OIDC signing tied to GitHub Actions (`id-token: write`):
+
+```bash
+# Verify a GitHub Release archive (.tar.gz, .whl, .zip)
+cosign verify-blob \
+  --bundle <artifact>.sigstore.json \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp "^https://github.com/xNok/infra-bootstrap-tools/" \
+  <artifact>
+
+# Verify an OCI container image or Kubernetes Flux OCI artifact
+cosign verify \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp "^https://github.com/xNok/infra-bootstrap-tools/" \
+  ghcr.io/xnok/<image-or-manifest>@sha256:<digest>
+```
 
 ## Release Process
 
@@ -40,12 +59,12 @@ The monorepo uses Changesets for version management and automated releases. Diff
 When making changes to any package, create a changeset file to describe the changes:
 
 ```bash
-npx changeset add
+yarn changeset
 ```
 
 Follow the prompts to:
 1. Select which packages are affected
-2. Choose the version bump type (major, minor, or patch)
+2. Choose the version bump type (`major`, `minor`, or `patch`)
 3. Write a summary of the changes
 
 This creates a markdown file in `.changeset/` that will be committed with your changes.
@@ -54,128 +73,51 @@ This creates a markdown file in `.changeset/` that will be committed with your c
 ```markdown
 ---
 "infra-bootstrap-tools-agentic": minor
-"infra-bootstrap-tools-stacks": patch
+"docker-stack-n8n": patch
 ---
 
-Add new workflow automation feature and update stack configurations
+Add new workflow automation feature and update n8n stack configuration
 ```
 
 ### Step 2: Open a Pull Request
 
-Commit the changeset file along with your code changes and open a PR:
-
-```bash
-git add .changeset/my-feature.md
-git commit -m "Add changeset for new feature"
-git push origin your-branch
-```
+Commit the changeset file along with your code changes and open a PR targeting `main`.
 
 ### Step 3: Merge to Main
 
-When your PR is merged to `main`, the Changesets GitHub Action automatically:
+When your PR is merged to `main`, `.github/workflows/release-changeset.yml` automatically:
 1. Creates or updates a "Version Packages" PR
-2. Bumps versions in `package.json` files
+2. Bumps versions in affected `package.json` files (and cascades patch bumps to parent domain packages)
 3. Updates `CHANGELOG.md` files
 4. Removes consumed changeset files
 
 ### Step 4: Merge Version Packages PR
 
 When the "Version Packages" PR is merged:
-1. **Changeset publishes packages** (skips npm for private packages)
-2. **Creates Git tags** for each released package:
-   - Ansible: `v1.0.0` (root version)
-   - Agentic: `infra-bootstrap-tools-agentic@0.1.1`
-   - Stacks: `infra-bootstrap-tools-stacks@1.0.3`
-3. **Creates GitHub Releases** with changelog content
-
-### Step 5: Automated Package Publishing
-
-After releases are created, specialized workflows automatically publish packages:
-
-#### Ansible Collection
-- **Workflow**: `.github/workflows/ansible-collection-publish.yml`
-- **Triggers on**: Tag `v*` (e.g., `v1.0.0`)
-- **Actions**:
-  1. Builds Ansible collection tarball
-  2. Publishes to Ansible Galaxy
-  3. Uploads tarball to GitHub Release
-
-#### Python Package
-- **Workflow**: `.github/workflows/python-package-publish.yml`
-- **Triggers on**: Release with tag `infra-bootstrap-tools-agentic@*`
-- **Actions**:
-  1. Builds Python wheel and source distribution
-  2. Uploads packages to the GitHub Release
-
-#### Docker Stacks
-- **Workflow**: `.github/workflows/stacks-package-release.yml`
-- **Triggers on**: Release with tag `infra-bootstrap-tools-stacks@*`
-- **Actions**:
-  1. Creates individual stack zip archives
-  2. Creates complete stacks bundle zip
-  3. Uploads all archives to the GitHub Release
+1. `yarn release` (`changeset version && changeset publish`) skips npm publish (`"private": true`)
+2. Creates Git tags (`<package-name>@<version>`) and GitHub Releases
+3. Triggers `.github/workflows/release.yml`, which dispatches to the matching package publishing workflow
 
 ## Manual Package Publishing
 
-If automatic publishing fails or you need to manually publish a package, you can trigger the workflows manually:
+If automatic publishing fails or needs re-running, trigger the reusable workflows manually:
 
-### Ansible Collection
 ```bash
-gh workflow run ansible-collection-publish.yml -f release_tag=v1.0.0
-```
+# Ansible Collection
+gh workflow run release-ansible.yml -f release_tag=ansible-collection-infra-bootstrap-tools@1.2.2
 
-### Python Package
-```bash
-gh workflow run python-package-publish.yml -f release_tag=infra-bootstrap-tools-agentic@0.1.1
-```
+# Python Package
+gh workflow run release-python.yml -f release_tag=infra-bootstrap-tools-agentic@0.1.2
 
-### Docker Stacks
-```bash
-gh workflow run stacks-package-release.yml -f release_tag=infra-bootstrap-tools-stacks@1.0.3
-```
-
-## Installation
-
-### Ansible Collection
-```bash
-ansible-galaxy collection install xnok.infra_bootstrap_tools
-```
-
-### Python Package
-```bash
-pip install https://github.com/xNok/infra-bootstrap-tools/releases/download/infra-bootstrap-tools-agentic@0.1.1/infra_bootstrap_tools_agentic-0.1.1-py3-none-any.whl
-```
-
-### Docker Stacks
-```bash
-wget https://github.com/xNok/infra-bootstrap-tools/releases/download/infra-bootstrap-tools-stacks@1.0.3/infra-bootstrap-tools-stacks-1.0.3.zip
-unzip infra-bootstrap-tools-stacks-1.0.3.zip
+# Docker Stacks
+gh workflow run release-stacks.yml -f release_tag=infra-bootstrap-tools-stacks@1.0.4
 ```
 
 ## Troubleshooting
 
-### Changeset Not Creating Version PR
-- Ensure changeset files are properly formatted
-- Check that package names in changesets match `package.json` names
-- Verify the Changesets action is running on push to main
-
-### Workflow Not Triggering
-- Check that the release tag format matches the workflow trigger pattern
-- Verify the workflow file syntax is valid (use `yamllint`)
-- Check workflow permissions in repository settings
-
-### Package Build Failure
-- Review workflow logs in GitHub Actions
-- Test package building locally before pushing
-- Ensure all dependencies are correctly specified
-
-## Best Practices
-
-1. **One changeset per feature**: Create separate changesets for different features
-2. **Descriptive summaries**: Write clear changeset summaries that will appear in changelogs
-3. **Semantic versioning**: Choose appropriate version bumps (major, minor, patch)
-4. **Test before merging**: Ensure all tests pass before merging Version Packages PR
-5. **Monitor workflows**: Check that automated publishing completes successfully
+- **Changeset not creating Version PR**: Ensure changeset files are properly formatted and package names match `package.json` `"name"` fields.
+- **Cascading bump not happening**: Verify the child package is listed in its parent domain's `package.json` `dependencies` with the exact current version.
+- **Workflow not triggering**: Verify the tag prefix matches the conditions in `.github/workflows/release.yml` (`<package-name>@<version>`).
 
 ## References
 
