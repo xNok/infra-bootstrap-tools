@@ -1,0 +1,10 @@
+{{- $href := .Destination -}}
+{{- $isExternal := or (strings.HasPrefix .Destination "http://") (strings.HasPrefix .Destination "https://") (strings.HasPrefix .Destination "mailto:") -}}
+{{- $isSameSiteAbs := strings.HasPrefix .Destination site.Home.Permalink -}}
+{{- $homeRel := site.Home.RelPermalink -}}
+{{- $hasBasePrefix := and (ne $homeRel "/") (strings.HasPrefix .Destination $homeRel) -}}
+{{- if and (not $isExternal) (not (strings.HasPrefix .Destination "#")) (not $hasBasePrefix) -}}
+{{- $cleanPath := strings.TrimPrefix "/" .Destination -}}
+{{- $href = $cleanPath | relURL -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if and $isExternal (not $isSameSiteAbs) }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a>
