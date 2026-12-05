@@ -1,0 +1,103 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ziti-operator-cred-sync
+  namespace: openziti
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ziti-operator-cred-sync
+  namespace: openziti
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["ziti-operator-credential"]
+    verbs: ["get", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ziti-operator-cred-sync
+  namespace: openziti
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ziti-operator-cred-sync
+subjects:
+  - kind: ServiceAccount
+    name: ziti-operator-cred-sync
+    namespace: openziti
+---
+# Translates ziti-controller's admin Secret keys (admin-user, admin-password)
+# into the keys expected by openziti-operator (username, password).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ziti-operator-cred-sync
+  namespace: openziti
+spec:
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      serviceAccountName: ziti-operator-cred-sync
+      restartPolicy: OnFailure
+      containers:
+        - name: cred-sync
+          image: docker.io/curlimages/curl:8.7.1
+          env:
+            - name: ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: openziti-ziti-controller-admin-secret
+                  key: admin-user
+            - name: ADMIN_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: openziti-ziti-controller-admin-secret
+                  key: admin-password
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              APISERVER=https://kubernetes.default.svc
+              SA_TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+              CA_CERT=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              K8S_NAMESPACE=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)
+
+              HTTP_STATUS=$(curl -sk -o /dev/null -w "%{http_code}" \
+                -H "Authorization: Bearer ${SA_TOKEN}" \
+                --cacert "${CA_CERT}" \
+                "${APISERVER}/api/v1/namespaces/${K8S_NAMESPACE}/secrets/ziti-operator-credential")
+              if [ "${HTTP_STATUS}" = "200" ]; then
+                echo "Secret ziti-operator-credential already exists, skipping."
+                exit 0
+              fi
+
+              USER_B64=$(printf '%s' "${ADMIN_USER}" | base64 | tr -d '\n')
+              PASS_B64=$(printf '%s' "${ADMIN_PASS}" | base64 | tr -d '\n')
+
+              curl -sfk -X POST \
+                -H "Authorization: Bearer ${SA_TOKEN}" \
+                -H "Content-Type: application/json" \
+                --cacert "${CA_CERT}" \
+                "${APISERVER}/api/v1/namespaces/${K8S_NAMESPACE}/secrets" \
+                -d "{
+                  \"apiVersion\": \"v1\",
+                  \"kind\": \"Secret\",
+                  \"metadata\": {
+                    \"name\": \"ziti-operator-credential\",
+                    \"namespace\": \"${K8S_NAMESPACE}\"
+                  },
+                  \"type\": \"Opaque\",
+                  \"data\": {
+                    \"username\": \"${USER_B64}\",
+                    \"password\": \"${PASS_B64}\"
+                  }
+                }" >/dev/null
+              echo "Secret ziti-operator-credential created."

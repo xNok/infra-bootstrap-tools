@@ -5,6 +5,9 @@ exceptions:
   - kind: Job
     namespace: openziti
     reason: "OpenZiti router enrollment and ext-jwt configuration automation jobs"
+  - kind: Kustomization
+    namespace: flux-system
+    reason: "Dependent Flux Kustomization applying OpenZiti operator CRs after CRDs are installed"
   - kind: Deployment
     namespace: keycloak
     reason: "Keycloak test identity provider deployment"

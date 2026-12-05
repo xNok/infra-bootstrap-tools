@@ -125,7 +125,9 @@ publish_oci_artifacts() {
 validate_kustomize() {
   info "Validating local Kustomize entrypoints..."
   kubectl kustomize "${ROOT_DIR}/kubernetes/fleet/${FLEET_NAME}" > /dev/null
+  kubectl kustomize "${ROOT_DIR}/kubernetes/fleet/k3s" > /dev/null
   kubectl kustomize "${ROOT_DIR}/kubernetes/infra-addons" > /dev/null
+  kubectl kustomize "${ROOT_DIR}/kubernetes/infra-addons/components/openziti-operator/resources" > /dev/null
   success "Kustomize entrypoints valid."
 }
 
@@ -261,19 +263,40 @@ verify_openziti_stack() {
   info "Waiting for ziti-controller HelmRelease to become ready..."
   wait_ready "helmrelease/ziti-controller" "flux-system" "5m"
 
-  info "Waiting for ziti-router-enroll job to complete..."
-  kubectl wait --for=condition=complete job/ziti-router-enroll -n openziti --timeout=5m || {
-    error "ziti-router-enroll job failed!"
-    echo "=== ENROLL JOB LOGS ==="
-    kubectl logs -n openziti -l job-name=ziti-router-enroll --all-containers=true --tail=-1 || true
-    echo "=== ENROLL JOB DESCRIBE ==="
-    kubectl describe job ziti-router-enroll -n openziti || true
+  info "Waiting for ziti-operator-cred-sync job to complete..."
+  kubectl wait --for=condition=complete job/ziti-operator-cred-sync -n openziti --timeout=5m || {
+    error "ziti-operator-cred-sync job failed!"
+    echo "=== CRED SYNC JOB LOGS ==="
+    kubectl logs -n openziti -l job-name=ziti-operator-cred-sync --all-containers=true --tail=-1 || true
+    echo "=== CRED SYNC JOB DESCRIBE ==="
+    kubectl describe job ziti-operator-cred-sync -n openziti || true
     exit 1
   }
-  success "ziti-router-enroll job completed successfully."
+  success "ziti-operator-cred-sync job completed successfully."
 
-  info "Waiting for ziti-router HelmRelease to become ready..."
-  wait_ready "helmrelease/ziti-router" "flux-system" "3m"
+  info "Waiting for ziti-operator HelmRelease to become ready..."
+  wait_ready "helmrelease/ziti-operator" "flux-system" "5m"
+
+  info "Waiting for openziti-operator-resources Kustomization to become ready..."
+  wait_ready "kustomization/openziti-operator-resources" "flux-system" "5m"
+
+  info "Waiting for ZitiConnection/default to become Connected..."
+  kubectl wait --for=condition=Connected ziticonnection/default --timeout=5m || {
+    error "ZitiConnection/default did not become Connected!"
+    kubectl describe ziticonnection/default || true
+    kubectl logs -n openziti -l app.kubernetes.io/name=ziti-operator --tail=100 || true
+    exit 1
+  }
+  success "ZitiConnection/default is Connected."
+
+  info "Waiting for ZitiRouter/ziti-router to become Ready..."
+  kubectl wait --for=condition=Ready zitirouter/ziti-router --timeout=5m || {
+    error "ZitiRouter/ziti-router did not become Ready!"
+    kubectl describe zitirouter/ziti-router || true
+    kubectl get pods,pvc,svc -n openziti || true
+    exit 1
+  }
+  success "ZitiRouter/ziti-router is Ready."
 
   info "Verifying openziti pods are healthy and running..."
   kubectl get pods -n openziti
@@ -284,16 +307,20 @@ verify_keycloak_stack() {
   info "Waiting for keycloak deployment to become ready..."
   kubectl wait --for=condition=ready pod -l app=keycloak -n keycloak --timeout=5m
 
-  info "Waiting for ziti-ext-jwt-config job to complete..."
-  kubectl wait --for=condition=complete job/ziti-ext-jwt-config -n openziti --timeout=10m || {
-    error "ziti-ext-jwt-config job failed!"
-    echo "=== EXT JWT JOB LOGS ==="
-    kubectl logs -n openziti -l job-name=ziti-ext-jwt-config --all-containers=true --tail=-1 || true
-    echo "=== EXT JWT JOB DESCRIBE ==="
-    kubectl describe job ziti-ext-jwt-config -n openziti || true
-    exit 1
-  }
-  success "ziti-ext-jwt-config job completed successfully."
+  if kubectl get job/ziti-ext-jwt-config -n openziti >/dev/null 2>&1; then
+    info "Waiting for ziti-ext-jwt-config job to complete..."
+    kubectl wait --for=condition=complete job/ziti-ext-jwt-config -n openziti --timeout=10m || {
+      error "ziti-ext-jwt-config job failed!"
+      echo "=== EXT JWT JOB LOGS ==="
+      kubectl logs -n openziti -l job-name=ziti-ext-jwt-config --all-containers=true --tail=-1 || true
+      echo "=== EXT JWT JOB DESCRIBE ==="
+      kubectl describe job ziti-ext-jwt-config -n openziti || true
+      exit 1
+    }
+    success "ziti-ext-jwt-config job completed successfully."
+  else
+    info "Skipping ziti-ext-jwt-config check (not used by openziti-operator; local Keycloak HTTP JWKS is unsupported by ZitiJwtSigner)."
+  fi
 }
 
 verify_kyverno_stack() {

@@ -1,0 +1,22 @@
+manager:
+  replicas: 1
+  podDisruptionBudget:
+    enabled: false
+
+operator:
+  orphanPolicy: report
+
+connection:
+  create: true
+  managerCreates: true
+  name: default
+  managementUrl: "https://openziti-ziti-controller-client.openziti.svc.cluster.local:1280/edge/management/v1"
+  caBundle:
+    configMapName: openziti-ziti-controller-ctrl-plane-cas
+    key: ctrl-plane-cas.crt
+  auth:
+    updb:
+      secretName: ziti-operator-credential
+  roleScope: Namespaced
+  hostingRouters:
+    - ziti-router
