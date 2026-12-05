@@ -98,11 +98,11 @@ require_dependencies() {
 install_flux_operator() {
   info "Installing Flux Operator via Helm..."
   helm upgrade --install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
-    --namespace flux-system --create-namespace
+    --namespace flux-system --create-namespace --wait --timeout 2m
   success "Flux Operator installed."
 
   info "Waiting for Flux Operator to become ready..."
-  kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=flux-operator -n flux-system --timeout=2m
+  kubectl rollout status deployment/flux-operator -n flux-system --timeout=2m
   success "Flux Operator is ready."
 }
 
