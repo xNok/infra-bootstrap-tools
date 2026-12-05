@@ -83,6 +83,8 @@ Note: Keep `ziti-controller` itself deployed via the official `openziti` Helm ch
    - `ZitiJwtSigner` requires `https://` for `jwksEndpoint.url`. Verify whether to add TLS to the local Kind Keycloak deployment or configure `certPEM` in Kind tests.
 4. **Upstream `v0.4.0` `connection.managerCreates: true` bug**:
    - `ZitiConnectionReconciler.SetupWithManager` only watches `ZitiConnection` events, so `ensureDefaultConnection` inside `Reconcile()` never triggers on a fresh cluster with zero `ZitiConnection` objects. Declare `ZitiConnection/default` explicitly in `components/openziti-operator/resources/connection.yaml` with `connection.create: false`.
+5. **OpenZiti `1.7.x` router bootstrap env requirement**:
+   - `openziti/ziti-router:1.7.2` (selected automatically from the controller version) requires `ZITI_CTRL_ADVERTISED_ADDRESS` and `ZITI_CTRL_ADVERTISED_PORT` to bootstrap its config (resolved in OpenZiti `2.0+`). Pass both via `ZitiRouter.spec.deployment.extraEnv`.
 
 ---
 

@@ -294,6 +294,7 @@ verify_openziti_stack() {
     error "ZitiRouter/ziti-router did not become Ready!"
     kubectl describe zitirouter/ziti-router || true
     kubectl get pods,pvc,svc -n openziti || true
+    kubectl logs -n openziti -l app=ziti-router --tail=100 || true
     exit 1
   }
   success "ZitiRouter/ziti-router is Ready."
