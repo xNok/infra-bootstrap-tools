@@ -1,16 +1,21 @@
 # Policy exceptions for kubernetes/infra-addons.
 # Evaluated as data by OPA Conftest policy: policies/kubernetes/allowed_addon_resources.rego.
 # Only approved non-standard resources (e.g. setup automation jobs) may be declared here.
+# Exceptions may be scoped by kind, namespace, name (exact), and/or namePattern (regex).
 exceptions:
   - kind: Job
     namespace: openziti
-    reason: "OpenZiti router enrollment and ext-jwt configuration automation jobs"
+    namePattern: "^ziti-"
+    reason: "OpenZiti setup automation jobs (router enrollment, ext-jwt config, operator cred-sync, kyverno UI exposure)"
   - kind: Kustomization
     namespace: flux-system
+    name: openziti-operator-resources
     reason: "Dependent Flux Kustomization applying OpenZiti operator CRs after CRDs are installed"
   - kind: Deployment
     namespace: keycloak
+    name: keycloak
     reason: "Keycloak test identity provider deployment"
   - kind: Service
     namespace: keycloak
+    name: keycloak
     reason: "Keycloak test identity provider service"
