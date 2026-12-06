@@ -127,7 +127,7 @@ validate_kustomize() {
   kubectl kustomize "${ROOT_DIR}/kubernetes/fleet/${FLEET_NAME}" > /dev/null
   kubectl kustomize "${ROOT_DIR}/kubernetes/fleet/k3s" > /dev/null
   kubectl kustomize "${ROOT_DIR}/kubernetes/infra-addons" > /dev/null
-  kubectl kustomize "${ROOT_DIR}/kubernetes/infra-addons/components/openziti-operator/resources" > /dev/null
+  kubectl kustomize "${ROOT_DIR}/kubernetes/fleet/kind/infra-config/manifests" > /dev/null
   success "Kustomize entrypoints valid."
 }
 
@@ -277,8 +277,8 @@ verify_openziti_stack() {
   info "Waiting for ziti-operator HelmRelease to become ready..."
   wait_ready "helmrelease/ziti-operator" "flux-system" "5m"
 
-  info "Waiting for openziti-operator-resources Kustomization to become ready..."
-  wait_ready "kustomization/openziti-operator-resources" "flux-system" "5m"
+  info "Waiting for infra-config Kustomization to become ready..."
+  wait_ready "kustomization/infra-config" "flux-system" "5m"
 
   info "Waiting for ZitiConnection/default to become Connected..."
   kubectl wait --for=condition=Connected ziticonnection/default --timeout=5m || {

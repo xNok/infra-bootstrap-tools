@@ -82,18 +82,21 @@ Note: Keep `ziti-controller` itself deployed via the official `openziti` Helm ch
 3. **Local Kind Keycloak HTTP constraint**:
    - `ZitiJwtSigner` requires `https://` for `jwksEndpoint.url`. Verify whether to add TLS to the local Kind Keycloak deployment or configure `certPEM` in Kind tests.
 4. **Upstream `v0.4.0` `connection.managerCreates: true` bug**:
-   - `ZitiConnectionReconciler.SetupWithManager` only watches `ZitiConnection` events, so `ensureDefaultConnection` inside `Reconcile()` never triggers on a fresh cluster with zero `ZitiConnection` objects. Declare `ZitiConnection/default` explicitly in `components/openziti-operator/resources/connection.yaml` with `connection.create: false`.
+   - `ZitiConnectionReconciler.SetupWithManager` only watches `ZitiConnection` events, so `ensureDefaultConnection` inside `Reconcile()` never triggers on a fresh cluster with zero `ZitiConnection` objects. Declare `ZitiConnection/default` explicitly in the fleet's Layer 2 `infra-config` (`kubernetes/fleet/<cluster>/infra-config/manifests/openziti/connection.yaml`) with `connection.create: false`.
 5. **OpenZiti `1.7.x` router bootstrap env requirement**:
    - `openziti/ziti-router:1.7.2` (selected automatically from the controller version) requires `ZITI_CTRL_ADVERTISED_ADDRESS` and `ZITI_CTRL_ADVERTISED_PORT` to bootstrap its config (resolved in OpenZiti `2.0+`). Pass both via `ZitiRouter.spec.deployment.extraEnv`.
 
 ---
 
-## 6. Implemented Dual-Component Architecture & Migration Paths
+## 6. Implemented 3-Layer Architecture & Migration Paths
 
-To allow safe validation in `kind` CI before cutting over `k3s` (while never running both recipes simultaneously on the same cluster), `kubernetes/infra-addons/components/` is split into three composable Kustomize components:
+Following `docs/1-projects/dark-k3s-stack/addon-architecture.md`, generic controllers stay strictly in `kubernetes/infra-addons/` (with zero `Kustomization` policy exceptions) while cluster-specific operator CRs live in Layer 2 `kubernetes/fleet/<cluster>/infra-config/`:
 
-- `components/openziti`: Shared base (`namespace.yaml` + `ziti-controller` HelmRelease).
-- `components/openziti-jobs`: Legacy imperative Jobs and `ziti-router` HelmRelease (kept active on `kubernetes/fleet/k3s` until cutover).
-- `components/openziti-operator`: Declarative `ziti-operator` (`v0.4.0`) HelmRelease, `ziti-operator-cred-sync` Job, `ZitiConnection`, and `openziti-operator-resources` (`ZitiRouter` with `deletionPolicy: Orphan`), wired into `kubernetes/fleet/kind` and `bin/tests/flux-d2/test.sh`.
+- **Layer 1 (`kubernetes/infra-addons/components/`)**:
+  - `components/openziti`: Shared base (`namespace.yaml` + `ziti-controller` HelmRelease).
+  - `components/openziti-jobs`: Legacy imperative Jobs and `ziti-router` HelmRelease (kept active on `kubernetes/fleet/k3s` until cutover).
+  - `components/openziti-operator`: Generic controller install (`ziti-operator` v0.4.0 HelmRelease + `ziti-operator-cred-sync` Job with extracted `scripts/sync-credentials.sh` ConfigMap).
+- **Layer 2 (`kubernetes/fleet/kind/infra-config/`)**:
+  - `Kustomization/infra-config` (`dependsOn: [infra-addons]`) applies `kind`'s `ZitiConnection/default` and `ZitiRouter/ziti-router` (`deletionPolicy: Orphan`), verified end-to-end by `bin/tests/flux-d2/test.sh`.
 
 Both cutover paths for `k3s` (**Path A: Replace & Re-register** and **Path B: In-place `Adopt`**) and ready-to-use manifests (`adopt-router-patch.yaml`, `auth0-jwt-signer.yaml`) are documented in `kubernetes/infra-addons/components/openziti-operator/migration/README.md`.

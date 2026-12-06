@@ -5,13 +5,19 @@ resources:
   - helm-repo.yaml
   - cred-sync-job.yaml
   - operator.yaml
-  - resources-kustomization.yaml
 
 generatorOptions:
   disableNameSuffixHash: true
   labels:
     reconcile.fluxcd.io/watch: Enabled
 configMapGenerator:
+  - name: ziti-operator-cred-sync-script
+    namespace: openziti
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - sync-credentials.sh=scripts/sync-credentials.sh
   - name: default-ziti-operator-values
     namespace: flux-system
     files:

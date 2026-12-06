@@ -7,10 +7,6 @@ exceptions:
     namespace: openziti
     namePattern: "^ziti-"
     reason: "OpenZiti setup automation jobs (router enrollment, ext-jwt config, operator cred-sync, kyverno UI exposure)"
-  - kind: Kustomization
-    namespace: flux-system
-    name: openziti-operator-resources
-    reason: "Dependent Flux Kustomization applying OpenZiti operator CRs after CRDs are installed"
   - kind: Deployment
     namespace: keycloak
     name: keycloak

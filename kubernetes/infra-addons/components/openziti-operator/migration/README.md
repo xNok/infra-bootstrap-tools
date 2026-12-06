@@ -45,7 +45,9 @@ Best when a brief router reconnect window is acceptable. Single-manifest steady 
      - ../components/openziti
      - ../components/openziti-operator
    ```
-3. **Add Auth0 `ZitiJwtSigner`** (if using Auth0 on `k3s`) from [`auth0-jwt-signer.yaml`](./auth0-jwt-signer.yaml) into your cluster resources or `resources/`.
+3. **Add `ZitiConnection`, `ZitiRouter`, and Auth0 `ZitiJwtSigner` in Layer 2 (`kubernetes/fleet/k3s/infra-config/`)**:
+   - Follow the `kubernetes/fleet/kind/infra-config/` pattern (`Kustomization/infra-config` with `dependsOn: [infra-addons]`) so cluster-specific CRs live in the fleet layer rather than `infra-addons`.
+   - Include [`auth0-jwt-signer.yaml`](./auth0-jwt-signer.yaml) if using Auth0 on `k3s`.
 4. **Verify**:
    ```sh
    kubectl get ztconn,ztrouter,ztjwt -A
