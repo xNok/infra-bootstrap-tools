@@ -20,15 +20,15 @@ default_allowed_kinds := {
 }
 
 namespace_matches(ex) if {
-	not object.get(ex, "namespace", null)
+	not ex.namespace
 }
 
 namespace_matches(ex) if {
-	ex.namespace == object.get(input.metadata, "namespace", null)
+	ex.namespace == object.get(input.metadata, "namespace", "")
 }
 
 exact_name_matches(ex) if {
-	not object.get(ex, "name", null)
+	not ex.name
 }
 
 exact_name_matches(ex) if {
@@ -36,7 +36,7 @@ exact_name_matches(ex) if {
 }
 
 pattern_name_matches(ex) if {
-	not object.get(ex, "namePattern", null)
+	not ex.namePattern
 }
 
 pattern_name_matches(ex) if {
