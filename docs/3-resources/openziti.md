@@ -105,8 +105,8 @@ Our implementation of OpenZiti has matured through three distinct architectural 
 - Because `ziti-controller` creates a `trust.cert-manager.io/v1alpha1 Bundle`, always set `dependsOn: trust-manager` on the `ziti-controller` HelmRelease.
 
 ### 5. External IdP / OIDC (`External JWT Signers`)
-- **Local Kind (`Keycloak`):** Deployed as a lightweight Deployment (`quay.io/keycloak/keycloak:25.0.6` with `--import-realm`, avoiding defunct Bitnami Helm repos) and wired via `ziti-ext-jwt-config` (`ttlSecondsAfterFinished: 600` so Flux can reconcile cleanly).
-- **Production K3s (`Auth0`):** Configured via `AUTH0_ISSUER`, `AUTH0_JWKS_ENDPOINT`, and `AUTH0_AUDIENCE` injected into `configure-ext-jwt.sh`.
+- **Supported & Tested Locally (`Keycloak`):** Deployed in Kind as a lightweight Deployment (`quay.io/keycloak/keycloak:25.0.6` with `--import-realm`, avoiding defunct Bitnami Helm repos) and wired via `ziti-ext-jwt-config` (`ttlSecondsAfterFinished: 600` so Flux can reconcile cleanly).
+- **Pluggable External OIDC (`Auth0` — Not Yet Completed):** Integration scaffolding exists (`AUTH0_ISSUER`, `AUTH0_JWKS_ENDPOINT`, `AUTH0_AUDIENCE` in `configure-ext-jwt.sh`), but Auth0 end-to-end setup is not yet completed. The goal is to keep External JWT Signer wiring generic so any OIDC provider (Keycloak, Auth0, etc.) can be plugged in easily.
 - **Single-Router & Idempotent Jobs:** Router enrollment Jobs must poll `list edge-routers` after deletion to avoid `name must be unique` eventual-consistency errors, and any UI-exposure Job (e.g., `ziti-expose-kyverno-ui`) must wait for the `ziti-router` identity before creating `@ziti-router` bind policies.
 
 ### 6. Client Access: `kubeztl` & OS Transparent Tunnelers

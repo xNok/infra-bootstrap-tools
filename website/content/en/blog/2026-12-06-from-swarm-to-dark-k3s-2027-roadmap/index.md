@@ -79,7 +79,7 @@ In **January 2026**, the repository pivoted hard toward reproducibility and Kube
 
 ![Architectural Parity: Docker Swarm vs Dark K3s](/images/diagrams/architectural-parity-swarm-k3s.png)
 
-- **Flux D2 OCI & Kind CI (`2026-04`–`2026-06`):** Adopted ControlPlane's branchless **Flux D2 OCI** layout, splitting `kubernetes/fleet/` (cluster state) from `kubernetes/infra-addons/` (EKS-style curated Kustomize `Component`s on GHCR). Added OpenZiti external OIDC (`Keycloak` in Kind, `Auth0` in prod) and extracted inline workflow scripts into `bin/ci/` tested with **Bats**.
+- **Flux D2 OCI & Kind CI (`2026-04`–`2026-06`):** Adopted ControlPlane's branchless **Flux D2 OCI** layout, splitting `kubernetes/fleet/` (cluster state) from `kubernetes/infra-addons/` (EKS-style curated Kustomize `Component`s on GHCR). Added OpenZiti External JWT Signer support (**Keycloak** verified and tested in Kind as a supported provider, with pluggable OIDC support such as Auth0 still in progress) and extracted inline workflow scripts into `bin/ci/` tested with **Bats**.
 - **Conftest / OPA Everywhere (`2026-08`–`2026-10`):** Migrated CI workflows onto Nix shells, pinned third-party GitHub Actions to full commit SHAs, evaluated Flox (staying on Nix Flakes), and enforced CI/addon guardrails with **Conftest OPA** policies (`policies/ci/` and `allowed_addon_resources.rego`).
 
 ---
@@ -92,7 +92,8 @@ Everything converged on a live cluster in **November–December 2026**:
 ![Dark K3s Zero-Trust Network Topology](/images/diagrams/dark-k3s-zero-trust-topology.png)
 
 - **KubeOpenCode & Kyverno (`2026-11`):** Deployed **KubeOpenCode** (later upgraded to our `xNok/kubeopencode` 0.2.0 fork with `rtk`), added **Kyverno** + Kyverno Policies, built a **Flux `ResourceSet` tenant factory** with ServiceAccount impersonation, GitHub App tokens, and PSS `baseline`, and decommissioned the earlier `palette-agent` prototype.
-- **Winter Cleanup & PARA Distillation (`2026-12`):** Added **Kyverno Policy Reporter UI** on `kyverno.ziti`, automated domain release pages + **Cosign** release signing, refreshed the root README around Deliverables, and distilled our 2025–2026 project notes into `docs/3-resources/` ahead of **2027**.
+- **Winter Cleanup & PARA Distillation (`2026-12`):** Added **Kyverno Policy Reporter UI** on `kyverno.ziti`, automated domain release pages + **Cosign** release signing, refreshed the root README around Deliverables, and distilled our 2025–2026 project notes into `docs/3-resources/`.
+- **Closing Out December 2026:** The rest of this month stays focused on finishing cleanup, taking over maintenance of the **`xNok/kubeopencode` fork**, and running the **`cncf-landscape-a-to-z` content pipeline and newsletter** on KubeOpenCode (fully replacing Jules) before kicking off the 2027 exploration spikes next year.
 
 ---
 

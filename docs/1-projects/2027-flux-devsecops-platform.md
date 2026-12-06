@@ -98,8 +98,13 @@ Each spike is time-boxed to produce: **(1) a working Kind CI proof**, **(2) an A
 
 ---
 
-## 4. Immediate Next Actions
+## 4. Roadmap & Immediate Priorities
 
-1. **Keep the PARA workspace clean:** Use `docs/1-projects/` strictly for these active/proposed 2027 initiatives, updating `docs/3-resources/` and `docs/2-areas/` as each spike concludes.
-2. **Execute Spike 1 first:** Wire SLSA provenance + Flux `OCIRepository.spec.verify` + Kyverno policy checks into `bin/tests/flux-d2/test.sh` (building on [`slsa-release-attestation-plan`](./slsa-release-attestation-plan.md) and [`floating-tags-slsa-validation`](./floating-tags-slsa-validation.md)).
-3. **Execute Spike 2 next:** Define `kubernetes/infra-addons/SPEC.md` and prototype the `ResourceSet` marketplace installer on Kind.
+### December 2026 (Current Focus)
+1. **Repository & PARA Cleanup:** Finish pruning legacy drift and stabilizing the documentation/workspace baseline.
+2. **`xNok/kubeopencode` Fork Takeover:** Maintain and stabilize our fork (`0.2.0` + OpenCode 2.x + `rtk`) running on Dark K3s.
+3. **`cncf-landscape-a-to-z` Content Pipeline & Newsletter:** Run the content pipeline and newsletter on top of KubeOpenCode (replacing the earlier Jules integration).
+
+### 2027 (Queued Exploration Spikes)
+1. **Start Spike 1:** Wire SLSA provenance + Flux `OCIRepository.spec.verify` + Kyverno policy checks into `bin/tests/flux-d2/test.sh` (building on [`slsa-release-attestation-plan`](./slsa-release-attestation-plan.md) and [`floating-tags-slsa-validation`](./floating-tags-slsa-validation.md)).
+2. **Follow with Spike 2:** Define `kubernetes/infra-addons/SPEC.md` and prototype the `ResourceSet` marketplace installer on Kind.
