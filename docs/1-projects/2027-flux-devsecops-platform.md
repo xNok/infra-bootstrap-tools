@@ -23,6 +23,7 @@ related_resources:
   - changesets
   - github-actions-ci
   - nix
+  - project-timeline
 ---
 
 # Project: 2027 Flux DevSecOps Platform & Bootstrap Architecture

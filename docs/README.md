@@ -66,6 +66,7 @@ Once a project is completed or superseded:
 - [nix.md](./3-resources/nix.md) — Hermetic Nix Flakes devShells, CI usage & Flox evaluation
 - [openziti.md](./3-resources/openziti.md) — Zero-trust overlay mesh, Auth0/Keycloak OIDC, `kubeztl` & dark Kubernetes access
 - [portainer.md](./3-resources/portainer.md) — Container management UI (Swarm track & UX benchmark)
+- [project-timeline.md](./3-resources/project-timeline.md) — Git-grounded 2021–2027 chronological timeline of the repository
 
 ### 📦 Archives (`4-archives/`)
 

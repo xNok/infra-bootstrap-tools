@@ -1,9 +1,9 @@
 ---
-title: "From Docker Swarm & n8n to Dark K3s: The Evolution of infra-bootstrap-tools and Our 2027 Roadmap"
+title: "From Docker Swarm & Portainer to Dark K3s: The 2021–2026 Evolution of infra-bootstrap-tools and Our 2027 Roadmap"
 date: 2026-12-06
 author: xNok
 draft: false
-summary: "A timeline retrospective on infra-bootstrap-tools—from the classic Docker Swarm, Caddy, Portainer, and n8n stack, through Prefect/Pydantic AI agentic experiments, to Dark K3s with Flux OCI, OpenZiti, Kyverno, and KubeOpenCode—and what we plan to explore in 2027."
+summary: "A git-grounded timeline retrospective of infra-bootstrap-tools—from Docker, Caddy, Portainer, and n8n (2021–2025), through the late-2025 Prefect/Pydantic AI agentic wave, to Dark K3s with Flux OCI, OpenZiti, Kyverno, and KubeOpenCode (2026)—and what we plan to explore in 2027."
 tags:
   - Retrospective
   - Kubernetes
@@ -14,131 +14,128 @@ tags:
   - Roadmap
 ---
 
-# From Docker Swarm & n8n to Dark K3s: The Evolution of infra-bootstrap-tools and Our 2027 Roadmap
+# From Docker Swarm & Portainer to Dark K3s: The 2021–2026 Evolution of `infra-bootstrap-tools` and Our 2027 Roadmap
 
-When I started [`infra-bootstrap-tools`](https://github.com/xNok/infra-bootstrap-tools), it wasn't trying to be a platform. It was a practical way to manage my own small self-hosted servers—a place to run experiments, keep **n8n** workflows humming on a cheap VPS, and learn DevOps patterns in the open.
+Every long-lived side project eventually reaches a moment where its past experiments start competing with its future direction. Looking back through five years of Git history in [`infra-bootstrap-tools`](https://github.com/xNok/infra-bootstrap-tools) — from the initial Docker & Caddy commits in **January 2021** all the way to a **Dark K3s** cluster running **Flux Operator, OpenZiti, Kyverno, and KubeOpenCode** in **December 2026** — I just wrapped a Winter Cleanup and full PARA reset for **2027**.
 
-Over the last couple of years, both the repository and the broader tech landscape shifted dramatically. Writing generic "how to use Tool X" articles stopped paying the bills, AI-assisted development changed how we interact with infrastructure, and running a sprawling personal lab started costing more time and cloud spend than it was worth.
-
-At the same time, the actual engineering inside this repo matured into something much sharper. Looking back, the project has gone through three distinct eras—and we're now stepping into a fourth for **2027**.
+Grounded directly in our commit history, here is the real timeline of how this project evolved, what worked (and what didn't), and **what I anticipate exploring in 2027 — and how far I plan to go**.
 
 ---
 
-## The Timeline at a Glance
+## The Git-Grounded Timeline (2021–2027)
 
-| Era | Core Stack | Primary Goal | What Stayed vs. What Changed |
+| Era | Dates | Core Stack | What Drove It & What Survived |
 | :--- | :--- | :--- | :--- |
-| **1. Classic Stack** | Terraform + Ansible + **Docker Swarm** + **Caddy** + **Portainer** + **n8n** | Pragmatic, low-cost self-hosting & learning DevOps | **Stayed:** Ansible Galaxy collection (`xnok.infra_bootstrap_tools`) & Swarm as a lightweight Day-0 option. |
-| **2. Agentic & Workflow Experiments** | Compose `stacks/` + `ibt` CLI + **Prefect** + **Pydantic AI** + **MCP Hub** | Bridging local dev to prod & automating GitHub workflows with Python agents | **Stayed:** Nix Flakes, Changesets, Conftest OPA policies, Bats, 1Password hygiene.<br>**Retired/Superseded:** `ibt` bash wrapper, standalone `agentic/` prototypes, universal Compose abstractions. |
-| **3. Dark K3s Migration (2026)** | Ansible K3s bootstrap + **Flux D2 OCI** + **OpenZiti** + **Kyverno** + **KubeOpenCode** | Zero-trust Kubernetes GitOps, curated addons, & \$0/mo Kind CI | **Core Shift:** K8s operators unlocked automated mTLS, admission policies, and dark overlay networking that Swarm couldn't match. |
-| **4. 2027 Direction** | **Portainer-inspired DevSecOps Platform** on Flux (`ResourceSet`, `ExternalArtifact`, `tofu-controller`, SLSA) | Small, composable, zero-trust platform with a Flux-native marketplace & visual UI | **Focus:** 4 bounded exploration spikes feeding CI-verified code and practitioner writeups. |
+| **1. Foundations** | Jan 2021 – Dec 2023 | Docker, **Caddy**, **Portainer**, Vagrant, Terraform, Ansible | Cheap VPS & DevOps 101 articles. Established our Terraform + Ansible + Swarm + Portainer baseline. |
+| **2. Classic Swarm Hardening** | Feb 2024 – Jun 2025 | Caddy ACL/auto-DNS, Stacks v1, **n8n**, **OpenZiti v1**, **Ansible Galaxy**, Hugo Docs | Hardened the Swarm stack (`stacks/`), added `n8n` & OpenZiti stacks, launched Hugo docs, and published `xnok.infra_bootstrap_tools` on Galaxy. |
+| **3. Polyglot Releases & Agentic Wave** | Oct 2025 – Nov 2025 | **Changesets**, MCP templates, **Pydantic AI**, **Prefect + MCP Hub**, SPIRE/Keycloak, `ibt`, Blog | Monorepo release automation + moving past `n8n` into Python agent workflows. `ibt` and `agentic/` later retired/superseded; Changesets stayed. |
+| **4. Nix, PARA & Dark K3s / Flux D2 Shift** | Jan 2026 – Oct 2026 | **Nix Flakes**, PARA, **K3s Ansible roles**, **Flux D2 OCI**, `bin/ci/` + Bats, **Conftest/OPA** | Replaced bash setup scripts with Nix, adopted Flux D2 OCI + Kind CI, and locked CI security with Conftest OPA policies. |
+| **5. Live Dark K3s, KubeOpenCode & Cleanup** | Nov 2026 – Dec 2026 | Live Dark K3s, `kubeztl`, ESO, **KubeOpenCode**, **Kyverno + Policy Reporter**, `ResourceSet`, Cosign | Production Dark K3s behind OpenZiti, `ResourceSet` tenant isolation, `xNok/kubeopencode` fork, Winter Cleanup & 2027 PARA reset. |
+| **6. The 2027 Direction** | 2027 Horizon | **Ansible** + **Flux Operator (`ResourceSet` / `ExternalArtifact`)** + **SLSA/OCI** + **`tofu-controller`** + **Boilerplate & Skills** | A small, DevSecOps-first, **Portainer-inspired** platform with 4 bounded exploration spikes & stop conditions. |
 
 ---
 
-## Era 1: The Classic Stack — Docker Swarm, Caddy, Portainer & n8n
+## Era 1: Foundations — Docker, Caddy, Portainer & DevOps 101 (Jan 2021 – Dec 2023)
 
-For a very long time, my self-hosted baseline was wonderfully boring—and that was a feature.
+`infra-bootstrap-tools` began on **January 16, 2021** with a simple mission: automate Docker, **Caddy** (with Let's Encrypt), and **Portainer** on a small self-hosted server.
 
-- **Day-0 provisioning:** Terraform spun up small cloud VMs (DigitalOcean / AWS), and **Ansible** (published as `xnok.infra_bootstrap_tools` on Ansible Galaxy) installed Docker, initialized a Swarm cluster, and wired up Day-2 helpers like zero-downtime secret rotation and PR locking.
-- **Ingress & UI:** **Caddy** handled reverse proxying and automatic Let's Encrypt TLS on ports 80/443, while **Portainer** gave me a clean web dashboard over the cluster.
-- **Workloads:** **n8n** ran continuously as my personal automation backbone, alongside small custom apps and Rclone-backed volumes.
+Through **2022 and 2023**, that personal setup doubled as the code companion for my DevOps 101 writing:
+- Provisioning DigitalOcean droplets and AWS instances with **Terraform**, and generating Ansible inventories directly from Terraform state.
+- Splitting Docker Swarm manager and worker roles cleanly, adding a dedicated `portainer` Ansible role, and publishing a custom Caddy image to GHCR.
 
-What I loved about **Portainer + Swarm** was the balance of declarative stack files with an immediate visual UI. You didn't need a full-time SRE team to see what was running, inspect logs, or deploy a stack.
-
-That pragmatic spirit hasn't disappeared. **Docker Swarm is still a supported Day-0 track** in `xnok.infra_bootstrap_tools` for low-spec hardware or simple homelabs where a single-binary container orchestrator is genuinely the right tool.
+What made **Portainer + Docker Swarm** click for so long was simple: single-binary simplicity paired with an intuitive UI over declarative stack files.
 
 ---
 
-## Era 2: The Agentic & Workflow Era — Prefect, Pydantic AI, MCP Hub & `ibt`
+## Era 2: Classic Swarm Hardening — Caddy Auth, Stacks v1, n8n, OpenZiti & Galaxy (Feb 2024 – Jun 2025)
 
-As AI tooling exploded, I wanted to go beyond visual `n8n` workflows and explore programmatic agent orchestration—while also trying to make this monorepo feel like a unified toolkit.
+From early **2024 through mid-2025**, the Swarm stack grew up:
+- **2024:** Portainer moved behind Caddy ACL/OAuth policies (`2024-02`), **Stacks v1** introduced structured Compose stack definitions (`2024-07`), Caddy gained automated DigitalOcean DNS, and we added PR deployment locks and early Cosign image signing.
+- **Early 2025:** We experimented with our first **OpenZiti** Swarm stack (`2025-02`), added the Rclone volume plugin, wired up **n8n** as the long-running personal automation backbone (`2025-03`), upgraded the baseline to Ubuntu 24.04, launched the **Hugo documentation site**, and published the **`xnok.infra_bootstrap_tools` Ansible Collection** to Ansible Galaxy (`2025-06`).
 
-That led to a wave of experimentation:
-- **`agentic/` (Prefect + Pydantic AI + MCP Hub):** A Python workflow setup connecting Pydantic AI agents to GitHub and Google's Jules API through an MCP Hub, orchestrated by Prefect.
-- **Dual-mode `stacks/`:** Writing `.local.yaml` and `.yaml` Docker Compose definitions to run stacks like `n8n` and `prefect` both locally and on Swarm.
-- **`ibt` (`bin/bash/ibt.sh`):** A sourced bash dispatcher wrapping setup scripts, stacks, and Dockerized tool aliases with tab completion.
-
-Looking at it honestly, some of those experiments hit real walls:
-1. **`ibt` added friction instead of removing it.** Nobody wants to clone a monorepo and `source` a bash wrapper just to run `docker compose` or `ansible-playbook`.
-2. **Compose `stacks/` worked great on Swarm, not everywhere.** Trying to stretch Compose files to be a universal local-to-prod abstraction quickly runs out of steam compared to dedicated tooling.
-3. **Standalone Python agent stacks were heavy to maintain.** Once **KubeOpenCode** entered the picture, maintaining custom Prefect + Pydantic AI glue for coding workflows stopped making sense.
-
-Yet this era produced the **engineering guardrails** that still power the entire repo today:
-- **Hermetic Nix Flakes** (`.#ansible`, `.#flux`, `.#docs`, `.#full`) replacing brittle setup scripts.
-- **Conftest / OPA Policy-as-Code** (`policies/ci/` and `policies/kubernetes/`) enforcing pinned action SHAs, least-privilege CI permissions, timeouts, and addon boundaries.
-- **Hierarchical Changesets + Cosign signing** for multi-domain releases, plus **Bats** tests for CI scripts.
+Even today, **Docker Swarm remains a supported Day-0 option** inside `xnok.infra_bootstrap_tools` for low-spec hardware and pragmatic homelabs.
 
 ---
 
-## Era 3: The Migration to Kubernetes — Dark K3s, Flux OCI, OpenZiti & KubeOpenCode (2026)
+## Era 3: Polyglot Releases & The Agentic Wave — Changesets, Prefect & Pydantic AI (Oct 2025 – Nov 2025)
 
-The move to K3s wasn't about chasing Kubernetes hype—it happened because **security and Day-2 automation hit a ceiling in pure Swarm**.
+Autumn **2025** was a dense burst of two things at once: **monorepo release engineering** and **AI agent experiments**.
 
-Without Kubernetes operators and admission controllers, it's hard to get automated cluster-wide mTLS, cryptographic image verification, declarative secrets sync, and policy enforcement without building custom scripts around everything. Moving to K3s let off-the-shelf CNCF controllers carry that weight.
+- **Polyglot Releases:** We adopted **Changesets** across Ansible, Python, Stacks, and Terraform modules (`2025-10`–`2025-11`), built dynamic completion for the `ibt` bash wrapper, and launched the Hugo blog on GitHub Pages (`2025-11`).
+- **The Agentic Wave:** Starting with MCP server templates for Portainer (`2025-10`), I built `agentic/` — pairing **Pydantic AI** with **Prefect** orchestration and **MCP Hub** (`2025-11`) to assign GitHub issues to Google's Jules agent — alongside Keycloak and SPIRE Swarm stacks.
+
+Looking back honestly, three experiments from this stretch hit clear limits:
+1. **`ibt` added friction instead of removing it.** Nobody wants to clone a repo and `source` a bash dispatcher just to wrap `docker compose` or `ansible-playbook`.
+2. **Compose `stacks/` worked great on Swarm, not everywhere.** Stretching Compose files into a cross-platform local-to-prod abstraction wasn't strong enough compared to dedicated Kubernetes tooling.
+3. **Standalone Python agent orchestration was heavy to maintain.** Maintaining custom Prefect + Pydantic AI glue for coding agents stopped making sense once Kubernetes-native agent runtimes arrived.
+
+---
+
+## Era 4: Hermetic Tooling & The Dark K3s / Flux D2 Shift (Jan 2026 – Oct 2026)
+
+In **January 2026**, the repository pivoted hard toward reproducibility and Kubernetes:
+- **Nix Flakes & PARA (`2026-01`):** Replaced ad-hoc setup scripts with task-focused Nix shells (`.#ansible`, `.#flux`, `.#docs`) and introduced the `docs/` PARA knowledge workflow.
+- **K3s & Dark OpenZiti (`2026-01`–`2026-02`):** Shipped `k3s_os_hardening`, `k3s_server` (API bound strictly to `127.0.0.1`), and `k3s_flux_bootstrap` in Ansible — because Kubernetes operators unlock automated mTLS, admission control, and secret sync that pure Swarm cannot match cleanly.
 
 ![Architectural Parity: Docker Swarm vs Dark K3s](/images/diagrams/architectural-parity-swarm-k3s.png)
 
-### What Changed in the 2026 Architecture
-
-1. **Ansible stayed the key Day-0 bootstrap piece:**
-   Instead of abandoning Ansible, we focused it cleanly on the host-to-cluster handoff: `k3s_os_hardening` (default-deny UFW) → `k3s_server` (bound strictly to `127.0.0.1`) → `k3s_flux_bootstrap` (installing the **Flux Operator**).
-2. **Going "Dark" with OpenZiti:**
-   Port `6443` is never exposed to the public internet. Everything—the Kubernetes API (`k3s.ziti`), Flux UI (`flux.ziti`), Kyverno Policy Reporter, and **KubeOpenCode** (`opencode.ziti`)—is reachable exclusively across an **OpenZiti** zero-trust overlay mesh, backed by `cert-manager`, `trust-manager`, and External JWT Signers (Keycloak in local Kind, Auth0 in production).
-
-   ![Dark K3s Zero-Trust Network Topology](/images/diagrams/dark-k3s-zero-trust-topology.png)
-
-3. **`kubernetes/infra-addons/` as EKS-Style Managed Add-ons:**
-   Rather than dumping everything into one monolithic cluster directory, `infra-addons/` is curated like **AWS EKS Managed Add-ons**—a catalog of Kustomize `Component`s (`cert-manager`, `trust-manager`, `kyverno`, `openziti`, `external-secrets`) packaged as **Cosign-signed OCI artifacts** on GHCR. An OPA rule (`allowed_addon_resources.rego`) strictly blocks workloads or secrets from leaking into the addon layer.
-4. **KubeOpenCode & Tenant Security:**
-   We deployed `xNok/kubeopencode` onto K3s with Pod Security Standards (`baseline`), scoped tenant RBAC, and External Secrets Operator syncing GitHub App and LLM credentials (`opencode-go`, Google GenAI) from 1Password—decommissioning the earlier `palette-agent` and `agentic/` prototypes.
-5. **\$0/month Verification & Winter Cleanup:**
-   Every Flux D2 + OpenZiti + Keycloak change is validated end-to-end on an ephemeral **Kind cluster + local OCI registry** (`make k3s-test`). We stripped out `node_modules/` bloat, refreshed the root README around real deliverables, and reset our `docs/` PARA workspace for 2027.
+- **Flux D2 OCI & Kind CI (`2026-04`–`2026-06`):** Adopted ControlPlane's branchless **Flux D2 OCI** layout, splitting `kubernetes/fleet/` (cluster state) from `kubernetes/infra-addons/` (EKS-style curated Kustomize `Component`s on GHCR). Added OpenZiti external OIDC (`Keycloak` in Kind, `Auth0` in prod) and extracted inline workflow scripts into `bin/ci/` tested with **Bats**.
+- **Conftest / OPA Everywhere (`2026-08`–`2026-10`):** Migrated CI workflows onto Nix shells, pinned third-party GitHub Actions to full commit SHAs, evaluated Flox (staying on Nix Flakes), and enforced CI/addon guardrails with **Conftest OPA** policies (`policies/ci/` and `allowed_addon_resources.rego`).
 
 ---
 
-## Era 4: Looking Ahead to 2027 — A Small, DevSecOps-First Platform on Flux
+## Era 5: Production Dark K3s, KubeOpenCode, Kyverno & Winter Cleanup (Nov 2026 – Dec 2026)
 
-That brings us to the **2027 direction**.
+Everything converged on a live cluster in **November–December 2026**:
+- **Live Dark K3s (`2026-11`):** Dynamic OpenZiti ingress (`k3s.ziti`, `flux.ziti`), `kubeztl` packaged in Nix, and External Secrets Operator (1Password SDK) + ExternalDNS v0.20.0 running live.
 
-I still miss what **Portainer** got right: a clear visual UI, a curated catalog of things you can deploy in minutes, and minimal friction between "I want this running" and "it's live." **KubeOpenCode** hits that same sweet spot—100% declarative Kubernetes CRDs underneath, with a clean UI on top.
+![Dark K3s Zero-Trust Network Topology](/images/diagrams/dark-k3s-zero-trust-topology.png)
 
-The thesis for 2027 is simple: **can we build a small, self-hosted, Portainer-inspired platform on top of Flux Operator and Kubernetes controllers—with Zero-Trust and DevSecOps baked in from day one, and \$0/month infrastructure overhead?**
+- **KubeOpenCode & Kyverno (`2026-11`):** Deployed **KubeOpenCode** (later upgraded to our `xNok/kubeopencode` 0.2.0 fork with `rtk`), added **Kyverno** + Kyverno Policies, built a **Flux `ResourceSet` tenant factory** with ServiceAccount impersonation, GitHub App tokens, and PSS `baseline`, and decommissioned the earlier `palette-agent` prototype.
+- **Winter Cleanup & PARA Distillation (`2026-12`):** Added **Kyverno Policy Reporter UI** on `kyverno.ziti`, automated domain release pages + **Cosign** release signing, refreshed the root README around Deliverables, and distilled our 2025–2026 project notes into `docs/3-resources/` ahead of **2027**.
+
+---
+
+## Era 6: Looking Ahead to 2027 — A Small, DevSecOps-First, Portainer-Inspired Platform on Flux
+
+Going into **2027**, I don't want a sprawling lab repo or a custom PaaS monolith. Instead, I want `infra-bootstrap-tools` to become **a small, declarative, DevSecOps-first platform** that brings back what made **Portainer** great — a clear UI, a curated catalog, and low-friction deployments — while staying 100% native to **Ansible (Day-0)**, **Flux Operator & CNCF controllers (Day-1/2)**, and **Zero-Trust**.
 
 ### Design Inspirations Guiding 2027
 
-- **HashiCorp Ecosystem:** Small, sharp, composable tools with clear contracts instead of a custom monolith.
-- **Knative:** Simple developer experience over **swappable backends** (e.g., OpenZiti dark overlay vs. public Gateway/Caddy; Keycloak vs. Auth0).
-- **Microsoft Radius + `tofu-controller`:** Declarative *Recipes* that separate what an app/platform needs from how external cloud/DNS/OIDC resources are provisioned.
-- **Portainer & KubeOpenCode:** Declarative GitOps state underneath, intuitive operational UIs on top.
-- **OCI + SLSA Everywhere:** Every addon, module, and workload cryptographically attested and verified automatically.
+- **HashiCorp:** Small, sharp, composable tools with clear contracts rather than a monolith.
+- **Knative:** Simple developer ergonomics layered over **swappable backends** (pluggable perimeter: OpenZiti vs. public ingress; pluggable identity: Keycloak vs. Auth0).
+- **Microsoft Radius & `tofu-controller`:** Declarative *Recipes* separating what an app needs from how external cloud/DNS/OIDC resources are provisioned.
+- **Portainer & KubeOpenCode:** 100% declarative GitOps state underneath, intuitive operational UIs on top.
+- **OCI + SLSA Everywhere:** End-to-end cryptographic provenance verified automatically before anything runs.
 
-### What I Anticipate Exploring in 2027 (and How Far I'll Go)
+---
 
-To keep the project lean and fun—without turning it into an unmaintainable enterprise clone—I'm structuring 2027 around **four bounded exploration spikes**. Each spike has an explicit **stop condition** and feeds both a Kind CI proof and a technical case study (part of keeping our content factory alive around real, tested artifacts and [`cncf-landscape-a-to-z.com`](https://cncf-landscape-a-to-z.com/)):
+## What I Anticipate Exploring in 2027 (and How Far I'll Go)
 
-#### 1. "Verified Everything": OCI + SLSA + Admission Enforcement
-- **What I'll explore:** Generating **SLSA v1.0** build provenance (`actions/attest-build-provenance` / `cosign attest`) for our GHCR OCI artifacts and images, then enforcing verification at reconciliation and admission time using Flux `OCIRepository.spec.verify` and **Kyverno** (including resolving floating tags like `:latest` on agent workloads to verified `@sha256:...` digests).
-- **How far I'll go:** Enforce verification on our own GHCR OCI bundles and core workloads (`kubeopencode`, `openziti`) in Kind CI. **Stop before** operating self-hosted Sigstore/Rekor/Fulcio infrastructure.
+To keep this project lean and operating on a **\$0/month baseline** (Kind + GitHub Actions + GHCR + Ansible Galaxy + GitHub Pages), every 2027 exploration is a **bounded spike** with an explicit **stop condition** — feeding CI-verified code and practitioner writeups back into this site and [`cncf-landscape-a-to-z.com`](https://cncf-landscape-a-to-z.com/):
 
-#### 2. A Flux-Native Marketplace (`ResourceSet` + `ResourceSetInputProvider`)
-- **What I'll explore:** Turning `kubernetes/infra-addons/` into a true GitOps marketplace using Flux Operator's **`ResourceSet`** and **`ResourceSetInputProvider`** (`OCIArtifactTag` discovery + concise user inputs). Adding `metadata.yaml` and input schemas per addon so a 5-line selection stamps out a verified `OCIRepository`, PSS-hardened `Namespace`, RBAC, and OpenZiti exposure automatically.
-- **How far I'll go:** Prove the marketplace flow end-to-end on Kind across 3–5 core addons/apps (`cert-manager`, `kyverno`, `openziti`, `kubeopencode`). **Stop before** building a custom marketplace backend API or database.
+### 1. Verified Everything: OCI + SLSA + Admission Enforcement
+- **What I'll explore:** Generating **SLSA v1.0** provenance (`actions/attest-build-provenance` and `cosign attest`) across our GHCR OCI artifacts and container images, then enforcing verification via **Flux `OCIRepository.spec.verify`** and **Kyverno** (including safely tracking floating tags like `:latest` by mutating verified images to immutable `@sha256:...` digests).
+- **How far I'll go:** Enforce checks on our GHCR OCI artifacts and core workloads (`kubeopencode`, `openziti`) in `make k3s-test` and Dark K3s. **Stop before** operating self-hosted Rekor/Fulcio/Sigstore infrastructure.
 
-#### 3. Declarative External Infra & Config Glue (`tofu-controller` + `ExternalArtifact`)
-- **What I'll explore:** Adding **`tofu-controller`** to `infra-addons/` and prototyping **Flux `ExternalArtifact`** as the glue layer bridging OpenTofu outputs (DNS, OIDC clients, cloud resources) and hydrated cluster configurations into downstream Flux `Kustomization`s. Alongside this, evaluating **Microsoft Radius Recipes** vs. pure **Flux `ResourceSet` + `tofu-controller`**.
-- **How far I'll go:** One working Kind/mock-provider Recipe POC plus an architectural decision record picking the cleaner pattern. **Stop before** adopting a heavy multi-cloud control plane if Flux primitives already cover the gap.
+### 2. A Flux-Native Marketplace (`ResourceSet` + `ResourceSetInputProvider`)
+- **What I'll explore:** Turning `kubernetes/infra-addons/` into a GitOps marketplace using **`ResourceSet`** and **`ResourceSetInputProvider`** (`OCIArtifactTag` discovery + concise user inputs), adding `metadata.yaml` and input schemas so a 5-line declaration stamps out a verified `OCIRepository`, PSS-hardened `Namespace`, scoped RBAC, `ExternalSecret`, and OpenZiti service.
+- **How far I'll go:** Prove the pattern end-to-end on Kind across 3–5 core addons/apps (`cert-manager`, `kyverno`, `openziti`, `kubeopencode`). **Stop before** building a custom marketplace backend API or database.
 
-#### 4. Zero-Trust Operational UI & Modern DevXP (Boilerplate + Agent Skills)
-- **What I'll explore:** Unifying the Portainer-style dark UI plane behind OpenZiti (Flux Operator UI / Headlamp + Kyverno Policy Reporter + KubeOpenCode), expanding **Gruntwork Boilerplate** remote templates (`.boilerplates/`) with `infra-addon` and `k3s-fleet` generators, and packaging our workflows as **Agent Skills (`SKILL.md`)** while formally retiring `ibt`.
-- **How far I'll go:** Thin, composable templates, UI links, and Agent Skills over standard tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Stop before** building a custom monolithic CLI or custom React dashboard.
+### 3. Declarative External Infra & Config Glue (`tofu-controller` + `ExternalArtifact`)
+- **What I'll explore:** Adding **`tofu-controller`** to `infra-addons/` and prototyping **Flux `ExternalArtifact`** as the glue bridging OpenTofu outputs and pre-hydrated configurations into downstream `Kustomization`s — while evaluating **Microsoft Radius Recipes** vs. **Flux `ResourceSet` + `tofu-controller`**.
+- **How far I'll go:** One working Kind/mock-provider Recipe POC and a clear architectural decision record. **Stop before** adopting a heavy multi-cloud control plane if Flux primitives already cover the gap.
+
+### 4. Zero-Trust Operational UI & Modern DevXP (Boilerplate + Agent Skills)
+- **What I'll explore:** Unifying the Portainer-style dark UI plane behind OpenZiti (Flux Operator UI / Headlamp + Kyverno Policy Reporter + KubeOpenCode), expanding **Gruntwork Boilerplate** remote templates (`.boilerplates/infra-addon`, `.boilerplates/k3s-fleet`), and shipping **Agent Skills (`SKILL.md`)** so humans and agents share deterministic workflows — formally retiring `ibt`.
+- **How far I'll go:** Thin, composable templates, UI links, and Agent Skills wrapping native tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Stop before** writing a custom monolithic CLI or custom React dashboard.
 
 ---
 
 ## Wrapping Up
 
-`infra-bootstrap-tools` has gone from one OVH box running `n8n` and Docker Swarm to a testing ground for **Zero-Trust Dark K3s, Flux OCI, OPA/Kyverno guardrails, and Kubernetes-native agents**—while keeping Ansible and Swarm right where they still shine.
+From the first Caddy + Portainer commits in early 2021 through the 2025 agentic experiments to a Dark K3s cluster in late 2026, `infra-bootstrap-tools` has always worked best when it stays grounded in real, tested infrastructure.
 
-If you're following along or want to borrow pieces for your own homelab or edge cluster:
-- Explore the [Ansible Collection (`xnok.infra_bootstrap_tools`)](https://galaxy.ansible.com/ui/repo/published/xnok/infra_bootstrap_tools/) for Day-0 Swarm and K3s bootstrap.
-- Check out [`kubernetes/infra-addons/`](https://github.com/xNok/infra-bootstrap-tools/tree/main/kubernetes/infra-addons) and run `make k3s-test` locally with Kind.
-- Follow the 2027 roadmap notes in [`docs/1-projects/2027-flux-devsecops-platform.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/1-projects/2027-flux-devsecops-platform.md) as each spike lands.
+- Day-0 Swarm & K3s roles: `ansible-galaxy collection install xnok.infra_bootstrap_tools`
+- Git-grounded timeline resource: [`docs/3-resources/project-timeline.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/3-resources/project-timeline.md)
+- 2027 roadmap & spikes: [`docs/1-projects/2027-flux-devsecops-platform.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/1-projects/2027-flux-devsecops-platform.md)
