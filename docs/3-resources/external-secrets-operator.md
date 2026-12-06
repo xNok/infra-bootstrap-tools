@@ -2,12 +2,10 @@
 type: resource
 description: Kubernetes operator for synchronizing secrets from external secret management systems (1Password, AWS Secrets Manager, Vault, GitHub) into native Kubernetes Secrets
 related_projects:
-  - dark-k3s-stack
-  - github-app-agent-integration
-  - install-kubeopencode-k3s
+  - 2027-flux-devsecops-platform
 related_areas:
   - security-identity
-  - kubernetes-gitops
+  - infra-orchestration
 ---
 
 # External Secrets Operator (ESO)

@@ -2,9 +2,8 @@
 type: resource
 description: Programmable, zero-trust overlay networking mesh providing dark services, identity-based mTLS, and clientless/tunneled secure access
 related_projects:
-  - dark-k3s-stack
-  - openziti-mesh
-  - changeset-release-mgmt
+  - 2027-flux-devsecops-platform
+  - declarative-openziti-services
 related_areas:
   - security-identity
   - infra-orchestration
@@ -68,7 +67,7 @@ Our implementation of OpenZiti has matured through three distinct architectural 
 - Integrated with `cert-manager` for dynamic TLS certificate issuance.
 - Automated lifecycle jobs (`openziti-bootstrap`) configuring default roles, edge router policies, and administrative users.
 
-### Phase 3: The Dark K3s Stack (`docs/1-projects/dark-k3s-stack.md`)
+### Phase 3: The Dark K3s Stack (2026)
 - Bound the K3s server exclusively to localhost:
   ```yaml
   k3s_server_use_openziti_dark: true
@@ -100,6 +99,19 @@ Our implementation of OpenZiti has matured through three distinct architectural 
 - Sized tuned defaults across controller and edge router:
   - `controller`: `requests: {cpu: 100m, memory: 256Mi}`, `limits: {cpu: 500m, memory: 512Mi}`
   - `edge-router`: `requests: {cpu: 100m, memory: 256Mi}`, `limits: {cpu: 500m, memory: 512Mi}`
+
+### 4. `trust-manager` Namespace Alignment & CRD Ordering
+- `trust-manager` reads Bundle sources from a single `--trust-namespace`. Because `ziti-controller` generates `edge-signer-secret` inside `openziti`, clusters running OpenZiti must set `app.trust.namespace: openziti` in their fleet override values.
+- Because `ziti-controller` creates a `trust.cert-manager.io/v1alpha1 Bundle`, always set `dependsOn: trust-manager` on the `ziti-controller` HelmRelease.
+
+### 5. External IdP / OIDC (`External JWT Signers`)
+- **Local Kind (`Keycloak`):** Deployed as a lightweight Deployment (`quay.io/keycloak/keycloak:25.0.6` with `--import-realm`, avoiding defunct Bitnami Helm repos) and wired via `ziti-ext-jwt-config` (`ttlSecondsAfterFinished: 600` so Flux can reconcile cleanly).
+- **Production K3s (`Auth0`):** Configured via `AUTH0_ISSUER`, `AUTH0_JWKS_ENDPOINT`, and `AUTH0_AUDIENCE` injected into `configure-ext-jwt.sh`.
+- **Single-Router & Idempotent Jobs:** Router enrollment Jobs must poll `list edge-routers` after deletion to avoid `name must be unique` eventual-consistency errors, and any UI-exposure Job (e.g., `ziti-expose-kyverno-ui`) must wait for the `ziti-router` identity before creating `@ziti-router` bind policies.
+
+### 6. Client Access: `kubeztl` & OS Transparent Tunnelers
+- **Zitified CLI (`kubeztl`):** Packaged in Nix (`bin/nix/pkgs/kubeztl.nix`) with an OpenZiti Go SDK `cacheSession` patch (`*session.ServiceID`) and smart defaults (`~/.ziti/laptop-client.json`, service `k3s`) for daemonless `kubectl` access.
+- **Browser / Dark UIs (`ziti-edge-tunnel` / `Ziti Mobile Edge`):** Uses system-level systemd (`ziti-edge-tunnel.service`) rather than Home Manager `systemd.user.services` because TUN devices (`CAP_NET_ADMIN`) and `systemd-resolved` D-Bus DNS interception require root/system privileges. Exposes internal UIs (`http://flux.ziti`, `http://kyverno.ziti`, `http://opencode.ziti`) without public ports or manual `localhost` port-forwarding.
 
 ---
 
