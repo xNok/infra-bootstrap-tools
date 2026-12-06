@@ -1,10 +1,10 @@
-badge: Ansible · Terraform · Homelab
+badge: Ansible · Terraform · Kubernetes
 
 svg: hero.svg
 
 title: For Small Self-hosted Projects <br/> or Homelabs
 
-description: Manage your home lab with Docker Swarm and Portainer
+description: Reproducible IaC and GitOps stacks for Docker Swarm and zero-trust Dark K3s clusters
 
 btn_primary:
   label: Get Started
