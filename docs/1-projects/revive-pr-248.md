@@ -60,3 +60,7 @@ To finalize PR #258 cleanly on top of `b72cfaf`:
    - `website/layouts/_default/_markup/render-link.html`: Avoids double-prefixing `relref` URLs that already start with `site.Home.RelPermalink`, handles `mailto:`, and avoids adding `target="_blank"` on same-site `ref` links.
 3. **Fixed BATS CI Test**:
    - Updated `bin/tests/ci/build-website.bats` to mock `pagefind` and assert both `mock pagefind --site public` and the Pagefind step summary output.
+4. **Live Preview Polish & Fixes**:
+   - **Pagefind Component UI (v1.6.0)**: Added a targeted `nixpkgs-pagefind` flake input in `flake.nix` (and passed `pagefind` into `bin/nix/common.nix`) so `docsPackages` provides Pagefind `1.6.0` (which outputs `pagefind-component-ui.css` and `pagefind-component-ui.js` expected by E25DX's `<pagefind-modal-trigger>` and `<pagefind-modal>`).
+   - **Shortcode Link Guard**: Guarded `website/layouts/_default/_markup/render-link.html` against Hugo's `HAHAHUGOSHORTCODE` placeholder tokens so `{{< ref >}}` / `{{< relref >}}` body links are not prefixed with `/` or `baseURL`.
+   - **Blog Titles & Cover Art**: Added `title: Blog` to `website/content/en/blog/_index.md` and generated cohesive `cover.jpg` illustrations for all 12 remaining blog posts (including drafts) so every blog card and article page has cover artwork.

@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, pagefind ? pkgs.pagefind }:
 
 let
   lib = pkgs.lib;
@@ -46,11 +46,10 @@ let
   ]) ++ [ kubeztl ];
 
   # Documentation and site generation tools
-  docsPackages = with pkgs; [
+  docsPackages = (with pkgs; [
     go
     hugo
-    pagefind
-  ];
+  ]) ++ [ pagefind ];
 
   # --- Shell Hook Generator ---
 
