@@ -1,5 +1,12 @@
 # kubernetes-infra-addons
 
+## 0.6.0
+
+### Minor Changes
+
+- a681c68: Add `openziti-operator` Kustomize component (`alialjaffer/openziti-operator` v0.4.0) alongside the legacy `openziti-jobs` component, splitting `openziti` into a shared controller base and adding migration overlays for `k3s` cutover.
+- 056cc80: Upgrade `ziti-controller` Helm chart from `3.1.1` (OpenZiti `1.7.2`) to `3.4.1` (OpenZiti `2.0.8` LTS) and set `cluster.mode: standalone`.
+
 ## 0.5.0
 
 ### Minor Changes
