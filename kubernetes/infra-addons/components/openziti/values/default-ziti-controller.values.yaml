@@ -1,3 +1,5 @@
+cluster:
+  mode: standalone
 clientApi:
   advertisedHost: "openziti-ziti-controller-client.openziti.svc.cluster.local"
   advertisedPort: 1280
