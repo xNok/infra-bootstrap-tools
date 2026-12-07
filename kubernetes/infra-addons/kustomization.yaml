@@ -1,6 +1,8 @@
 # Root kustomization — selects ALL addons for local validation only.
 # Clusters do NOT reference this. They use fleet/<cluster>/infra-addons.yaml
 # with spec.components to opt-in to specific addons.
+# Note: components/openziti-jobs and components/openziti-operator are mutually
+# exclusive; components/openziti-jobs is validated via kubernetes/fleet/k3s.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 components:
@@ -9,4 +11,5 @@ components:
   - components/external-dns
   - components/keycloak
   - components/openziti
+  - components/openziti-operator
   - components/kyverno

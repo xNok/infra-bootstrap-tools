@@ -19,6 +19,30 @@ default_allowed_kinds := {
 	"CustomResourceDefinition",
 }
 
+namespace_matches(ex) if {
+	not ex.namespace
+}
+
+namespace_matches(ex) if {
+	ex.namespace == object.get(input.metadata, "namespace", "")
+}
+
+exact_name_matches(ex) if {
+	not ex.name
+}
+
+exact_name_matches(ex) if {
+	ex.name == object.get(input.metadata, "name", "")
+}
+
+pattern_name_matches(ex) if {
+	not ex.namePattern
+}
+
+pattern_name_matches(ex) if {
+	regex.match(ex.namePattern, object.get(input.metadata, "name", ""))
+}
+
 is_allowed if {
 	default_allowed_kinds[input.kind]
 }
@@ -26,13 +50,9 @@ is_allowed if {
 is_allowed if {
 	some ex in exceptions
 	ex.kind == input.kind
-	ex.namespace == input.metadata.namespace
-}
-
-is_allowed if {
-	some ex in exceptions
-	ex.kind == input.kind
-	not object.get(ex, "namespace", null)
+	namespace_matches(ex)
+	exact_name_matches(ex)
+	pattern_name_matches(ex)
 }
 
 deny contains msg if {

@@ -1,0 +1,11 @@
+manager:
+  replicas: 1
+  podDisruptionBudget:
+    enabled: false
+
+operator:
+  orphanPolicy: report
+
+connection:
+  create: false
+  managerCreates: false
