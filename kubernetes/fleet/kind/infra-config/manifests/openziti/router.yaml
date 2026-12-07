@@ -15,9 +15,3 @@ spec:
     name: ziti-router-enrollment
   deployment:
     namespace: openziti
-    # Required for openziti/ziti-router:1.7.x (v2.0+ derives controller address from the JWT).
-    extraEnv:
-      - name: ZITI_CTRL_ADVERTISED_ADDRESS
-        value: openziti-ziti-controller-client.openziti.svc.cluster.local
-      - name: ZITI_CTRL_ADVERTISED_PORT
-        value: "1280"
