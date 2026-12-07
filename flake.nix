@@ -3,17 +3,19 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-pagefind.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs = { self, nixpkgs, nixpkgs-pagefind, flake-utils }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs {
           inherit system;
           config = (import ./bin/nix/common.nix { inherit pkgs; }).nixpkgsConfig;
         };
-        common = import ./bin/nix/common.nix { inherit pkgs; };
+        pagefindPkg = (import nixpkgs-pagefind { inherit system; }).pagefind;
+        common = import ./bin/nix/common.nix { inherit pkgs; pagefind = pagefindPkg; };
       in
       {
         # Dynamically create shell endpoints (`nix develop .#<name>`)

@@ -1,0 +1,15 @@
+badge: Ansible · Terraform · Kubernetes
+
+svg: hero.svg
+
+title: For Small Self-hosted Projects <br/> or Homelabs
+
+description: Reproducible IaC and GitOps stacks for Docker Swarm and zero-trust Dark K3s clusters
+
+btn_primary:
+  label: Get Started
+  url: docs
+
+btn_secondary:
+  label: Contribute
+  url: https://github.com/xNok/infra-bootstrap-tools

@@ -1,0 +1,43 @@
+<aside id="left-sidebar">
+	<div>
+		<button class="btn">{{ partial "icon.html" "close" }} {{ i18n "close" }}</button>
+	</div>
+
+	<a href="{{ site.Home.RelPermalink }}" class="site-logo">
+		{{ with resources.Get "logo.svg" }}
+			{{ .Content | safeHTML }}
+		{{ end }}
+	</a>
+
+	{{ $sectionMenu := index (where site.Menus.main "Identifier" page.Section) 0 }}
+	<nav aria-label="{{ $sectionMenu.Name }} Pages">
+		{{ $data := index site.Data site.Language.Lang page.Section "sidebar" }}
+
+		{{ range $group := $data -}}
+		<details open>
+			<summary>{{ $group.title }}</summary>
+			<ul>
+				{{ range $index, $page := $group.pages -}}
+				  {{ $pageSlug := $page.title | urlize -}}
+				  {{ if $page.path -}}
+				    {{ $pageSlug = $page.path -}}
+				  {{ else if $group.groupSection -}}
+				    {{ $pageSlug = printf "%s/%s" $group.groupSection $pageSlug -}}
+				  {{ end -}}
+				  {{ $href := printf "%s%s/%s/" site.Home.RelPermalink page.Section (strings.Trim $pageSlug "/") -}}
+				  {{ $isActivePage := eq (strings.TrimRight "/" page.RelPermalink) (strings.TrimRight "/" $href) -}}
+				  {{ $hrefPageTitle := $page.title -}}
+				  {{ if and (eq $index 0) $group.replaceFirstPageTitle -}}
+				    {{ $hrefPageTitle = $group.replaceFirstPageTitle -}}
+				  {{ end -}}
+				  <li>
+				  	<a href="{{ $href }}" {{ if $isActivePage }} class="active" aria-current="page" {{ end }}>
+				  		{{ $hrefPageTitle }}
+				  	</a>
+				  </li>
+				{{ end -}}
+			</ul>
+		</details>
+		{{ end }}
+	</nav>
+</aside>

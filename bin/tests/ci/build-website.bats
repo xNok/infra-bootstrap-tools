@@ -36,6 +36,13 @@ MOCK_EOF
 echo "mock hugo $@"
 MOCK_EOF
   chmod +x "${MOCK_DIR}/hugo"
+
+  # Mock pagefind
+  cat << 'MOCK_EOF' > "${MOCK_DIR}/pagefind"
+#!/usr/bin/env bash
+echo "mock pagefind $@"
+MOCK_EOF
+  chmod +x "${MOCK_DIR}/pagefind"
 }
 
 teardown() {
@@ -69,10 +76,12 @@ WRAPPER_EOF
   # Check if mock commands were called
   [[ "$output" == *"mock cd website"* ]]
   [[ "$output" == *"mock hugo --gc --minify --baseURL https://example.com/"* ]]
+  [[ "$output" == *"mock pagefind --site public"* ]]
 
   # Check if summary was populated
   run cat "$GITHUB_STEP_SUMMARY"
   [[ "$output" == *"### :rocket: Website Built Successfully"* ]]
   [[ "$output" == *"**Hugo Version**: \`0.147.3\`"* ]]
   [[ "$output" == *"**Base URL**: \`https://example.com\`"* ]]
+  [[ "$output" == *"**Search Index**: Generated with Pagefind"* ]]
 }

@@ -12,8 +12,6 @@ tags:
   - Homelab
 ---
 
-# Building a Dark K3s Cluster: Hiding the Kubernetes API Server Behind OpenZiti
-
 If you have ever exposed a self-hosted Kubernetes cluster to the public internet, you are likely familiar with the uneasy feeling of leaving port `6443` open.
 
 Within minutes of assigning a public IP to a cloud server or router, port scanners like Shodan and automated vulnerability bots begin knocking on your API server. Even with strong TLS certificates and RBAC, exposing the primary administrative entry point of your cluster to anyone with an internet connection violates the core tenets of modern defense-in-depth.
