@@ -3,8 +3,7 @@ type: project
 status: active
 description: Content contribution strategy and visibility flywheel leveraging infra-bootstrap-tools implementations to drive traffic, authority, and discovery to cncf-landscape-a-to-z.com.
 related_projects:
-  - kubernetes-flux-d2
-  - dark-k3s-stack
+  - 2027-flux-devsecops-platform
 related_areas:
   - developer-experience
   - infra-orchestration

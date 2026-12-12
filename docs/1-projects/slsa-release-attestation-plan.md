@@ -3,9 +3,8 @@ type: project
 status: proposed
 description: Next-phase exploration plan for SLSA build provenance attestations, SBOM generation, and machine-readable release artifact tracking across every monorepo domain
 related_projects:
+  - 2027-flux-devsecops-platform
   - floating-tags-slsa-validation
-  - changeset-release-mgmt
-  - winter-cleanup
 related_areas:
   - security-identity
   - developer-experience

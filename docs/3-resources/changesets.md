@@ -2,9 +2,8 @@
 type: resource
 description: Automated versioning and changelog management for monorepos with an emphasis on human intent.
 related_projects:
-  - changeset-release-mgmt
-  - agentic-framework
-  - docker-swarm-env
+  - 2027-flux-devsecops-platform
+  - slsa-release-attestation-plan
 related_areas:
   - developer-experience
 ---
@@ -74,11 +73,25 @@ npx changeset status
 npx changeset version --snapshot
 ```
 
+## Multi-Domain Publish Targets & Edge Cases
+
+Because `changeset publish` targets npm, we rely on `changeset tag` (with `privatePackages.tag: true`) and dedicated GitHub Actions workflows triggered per domain:
+
+- **Ansible Collection (`ansible/`):** Strips workspace tag prefix (or matches `v*`), updates `ansible/galaxy.yml` via `bin/ci/update-galaxy-version.sh`, builds tarball, signs with `cosign sign-blob`, and publishes to Ansible Galaxy (`xnok.infra_bootstrap_tools`).
+- **Kubernetes OCI (`kubernetes/`):** Publishes versioned Flux OCI manifests (`kubernetes-infra-addons@*`, `kubernetes-apps@*`, `kubernetes-fleet@*`) to GHCR and signs OCI digests with `cosign`.
+- **Docker Images, Python, Stacks, Terraform & Boilerplates:** Multi-arch Docker builds on GHCR, `.whl`/sdist releases, stack `.zip` bundles, source Git tags for `terraform/*`, and pinned remote template tags (`infra-bootstrap-tools-boilerplates@*`) for `.boilerplates/`.
+- **Release Pages (`website/content/en/docs/releases/`):** Automated changelog/artifact summary pages generated via `bin/ci/generate-release-pages.sh`.
+
+### Hard-Won Versioning Edge Cases
+1. **Separate native manifests from `package.json`:** Changesets bumps `package.json` solely for version tracking and changelogs; workflows dynamically sync versions into `galaxy.yml` / `pyproject.toml` at release time.
+2. **Prefix stripping:** Multi-package domains use `<workspace>@<version>` tags; publish workflows strip `${TAG#*@}` before passing semver strings to Galaxy/Docker/PyPI.
+3. **Recovery from failed publish after tag creation:** Every publish workflow supports `workflow_dispatch` with a `release_tag` input so maintainers can re-run publishing for an existing tag after token/outage fixes without creating a dummy version bump.
+
 ## Resources
 
 ### Internal Documentation
-- [Changeset Release Management Project](../1-projects/changeset-release-mgmt.md)
 - [Root RELEASE.md](../../RELEASE.md)
+- [SLSA Attestation & Release Artifact Tracking Plan](../1-projects/slsa-release-attestation-plan.md)
 - [Blog: Intentional Releases](../../website/content/en/blog/intentional-releases-changesets.md)
 
 ### External Links
