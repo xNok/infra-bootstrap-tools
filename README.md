@@ -33,7 +33,7 @@ Infrastructure is not one-size-fits-all. A simple personal homelab does not warr
 
 `infra-bootstrap-tools` maintains strict **architectural parity** across two distinct orchestration tracks:
 
-![Architectural Parity: Docker Swarm vs Dark K3s](website/static/images/diagrams/architectural-parity-swarm-k3s.png)
+![Architectural Parity: Docker Swarm vs Dark K3s](website/assets/images/diagrams/architectural-parity-swarm-k3s.png)
 
 ### Choosing Your Track
 
