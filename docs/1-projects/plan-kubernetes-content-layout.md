@@ -156,7 +156,7 @@ The documentation website (`website/content/en/docs/`) and sidebar (`website/dat
 2. `tools/openziti.md`: "OpenZiti: Programmable Zero-Trust Mesh" (Tools Introduction)
 3. `tools/changesets.md`: "Changesets: Intentional Monorepo Release Management" (Tools Showcase)
 ### E. Excalidraw Diagram Suite (IBT Project Collection)
-Authored and maintained in internal Excalidraw collection `IBT` (`2il9ZfGnHpD`), rendered to standalone static images in `website/static/images/diagrams/` (internal edit URLs strictly omitted from public web pages):
+Authored and maintained in internal Excalidraw collection `IBT` (`2il9ZfGnHpD`), rendered to standalone static images in `website/assets/images/diagrams/` (internal edit URLs strictly omitted from public web pages):
 1. **Scene 1**: `Architectural Parity: Docker Swarm vs Dark K3s` (`8jP4Axz176r`)
    - Embedded in: `_overview.md`, `im1.core_concerns.md`, `gs1.getting_started.md`
 2. **Scene 2**: `Dark K3s Zero-Trust Network Topology` (`7sEEjmQPNdq`)
