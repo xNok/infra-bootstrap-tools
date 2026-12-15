@@ -35,4 +35,4 @@ Security & Identity governs defense-in-depth across host, network, identity, sec
 1. **[Declarative OpenZiti Services](../1-projects/declarative-openziti-services.md)**
 2. **[Floating Container Tags with SHA & SLSA Validation](../1-projects/floating-tags-slsa-validation.md)**
 3. **[SLSA Attestation & Release Artifact Tracking Plan](../1-projects/slsa-release-attestation-plan.md)**
-4. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)** (Spike 1: Verified Everything)
+4. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)** (Project 1: Verified Everything)

@@ -56,7 +56,7 @@ related_resources:
 ### Operating Constraints
 
 - **\$0/month baseline:** Ephemeral **Kind + GitHub Actions** for integration testing, **GHCR** for OCI artifacts, **Ansible Galaxy** for roles, and **GitHub Pages** (`website/`) for docs and release manifests.
-- **Content Factory alignment:** Every completed exploration spike feeds practitioner-grade case studies into `website/` and [`cncf-landscape-a-to-z`](./cncf-landscape-a-to-z.md) backed by CI-verified code.
+- **Content Factory alignment:** Every completed project feeds practitioner-grade case studies into `website/` and [`cncf-landscape-a-to-z`](./cncf-landscape-a-to-z.md) backed by CI-verified code.
 
 ---
 
@@ -85,16 +85,16 @@ related_resources:
 
 ---
 
-## 3. 2027 Exploration Spikes (Scope, Stop Conditions & Content Output)
+## 3. 2027 Projects (Scope, Stop Conditions & Content Output)
 
-Each spike is time-boxed to produce: **(1) a working Kind CI proof**, **(2) an ADR/doc update**, and **(3) a Content Factory case study**.
+Each project is bounded to produce: **(1) a working Kind CI proof**, **(2) an ADR/doc update**, and **(3) a Content Factory case study**.
 
-| Spike | What We Explore | How Far We Go (Stop Condition / Non-Goals) | Kind CI Verification Gate | Content Factory Output |
+| Project | What We Explore | How Far We Go (Stop Condition / Non-Goals) | Kind CI Verification Gate | Content Factory Output |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Verified Everything (OCI + SLSA + Admission)** | SLSA v1.0 provenance (`actions/attest-build-provenance` / `cosign attest`) on `infra-addons` & images; Flux `OCIRepository.spec.verify` + Kyverno image/attestation policies (`floating-tags-slsa-validation`). | **Stop at:** Enforcing Cosign/SLSA verification on our GHCR OCI artifacts and core workloads (`kubeopencode`, `openziti`). **Non-goal:** Operating self-hosted Rekor/Fulcio/Sigstore infra. | `make k3s-test` rejects an unsigned/unattested OCI or container image while admitting signed ones. | *"End-to-End SLSA & Cosign Verification in Flux D2 + Kyverno on Kind"* |
 | **2. Flux-Native Marketplace (`ResourceSet` + Metadata)** | Packaging `kubernetes/infra-addons/` as a browsable EKS-style catalog (`metadata.yaml` + input schema, `OCIArtifactTag` input provider, and a reusable `ResourceSet` installer stamping out `OCIRepository`, PSS `Namespace`, RBAC, and OpenZiti service). | **Stop at:** Proving the marketplace pattern across 3–5 core addons/apps (`cert-manager`, `kyverno`, `openziti`, `kubeopencode`). **Non-goal:** Building a custom marketplace backend API or database. | Kind test installs an addon purely via a 5-line `ResourceSetInputProvider` / `ResourceSet` entry. | *"Building a GitOps App Marketplace with Flux Operator ResourceSet & OCI"* |
 | **3. Declarative External Infra & Glue (`tofu-controller` + `ExternalArtifact`)** | Adding `tofu-controller` to `infra-addons` and testing `ExternalArtifact` to bridge OpenTofu outputs / hydrated cluster configs into Flux `Kustomization`s; evaluating Microsoft Radius Recipes vs. Flux `ResourceSet` + `tofu-controller`. | **Stop at:** One working Kind/mock-provider Recipe POC + architectural ADR choosing the winning pattern. **Non-goal:** Adopting a heavy multi-cloud control plane if `ResourceSet` + `tofu-controller` covers it cleanly. | Kind test reconciles a Terraform/OpenTofu CR and propagates an output via `ExternalArtifact` / `ConfigMap` to a downstream workload. | *"Radius-Style Recipes on K3s: Bridging OpenTofu and Flux ExternalArtifact"* |
-| **4. Operational UI & Modern DevXP (Portainer-Style UX + Boilerplate + Skills)** | Unified Zero-Trust UI plane over OpenZiti (Flux Operator UI / Headlamp + Kyverno Policy Reporter + KubeOpenCode); expanding `.boilerplates/` (`infra-addon`, `k3s-fleet`); shipping Agent Skills (`SKILL.md`) and formally retiring `ibt`. | **Stop at:** Thin composable templates, UI links, and Agent Skills wrapping native tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Non-goal:** Writing a custom Go/Python monolith CLI or custom React dashboard. | New `infra-addon` scaffolded from `.boilerplates/` passes `conftest` OPA policies and Kind smoke test out of the box. | *"From Portainer to Dark K3s: Zero-Trust Operational UIs & Agentic DevXP"* |
+| **4. Operational UI & Modern DevXP (Headlamp Plugin + Boilerplate + Skills)** | Unified Zero-Trust UI + agent integration behind OpenZiti — starting by adding **Headlamp** to the cluster and experimenting with a **KubeOpenCode Headlamp plugin** (alongside Flux & Kyverno Policy Reporter views); expanding `.boilerplates/` (`infra-addon`, `k3s-fleet`); shipping Agent Skills (`SKILL.md`) and formally retiring `ibt`. | **Stop at:** Headlamp plugin experimentation plus thin composable templates and Agent Skills wrapping native tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Non-goal:** Writing a custom monolithic CLI or maintaining a full custom K8s dashboard from scratch unless Headlamp hits hard UX limits. | New `infra-addon` scaffolded from `.boilerplates/` passes `conftest` OPA policies and Kind smoke test out of the box. | *"From Portainer to Dark K3s: Zero-Trust Operational UIs & Agentic DevXP"* |
 
 ---
 
@@ -105,6 +105,6 @@ Each spike is time-boxed to produce: **(1) a working Kind CI proof**, **(2) an A
 2. **`xNok/kubeopencode` Fork Takeover:** Maintain and stabilize our fork (`0.2.0` + OpenCode 2.x + `rtk`) running on Dark K3s.
 3. **`cncf-landscape-a-to-z` Content Pipeline & Newsletter:** Run the content pipeline and newsletter on top of KubeOpenCode (replacing the earlier Jules integration).
 
-### 2027 (Queued Exploration Spikes)
-1. **Start Spike 1:** Wire SLSA provenance + Flux `OCIRepository.spec.verify` + Kyverno policy checks into `bin/tests/flux-d2/test.sh` (building on [`slsa-release-attestation-plan`](./slsa-release-attestation-plan.md) and [`floating-tags-slsa-validation`](./floating-tags-slsa-validation.md)).
-2. **Follow with Spike 2:** Define `kubernetes/infra-addons/SPEC.md` and prototype the `ResourceSet` marketplace installer on Kind.
+### 2027 (Queued Projects)
+1. **Start Project 1:** Wire SLSA provenance + Flux `OCIRepository.spec.verify` + Kyverno policy checks into `bin/tests/flux-d2/test.sh` (building on [`slsa-release-attestation-plan`](./slsa-release-attestation-plan.md) and [`floating-tags-slsa-validation`](./floating-tags-slsa-validation.md)).
+2. **Follow with Project 2:** Define `kubernetes/infra-addons/SPEC.md` and prototype the `ResourceSet` marketplace installer on Kind.

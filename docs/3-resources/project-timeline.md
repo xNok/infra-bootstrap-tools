@@ -84,4 +84,4 @@ This resource grounds the evolution of `infra-bootstrap-tools` directly in Git c
 
 ## Era 6: 2027 Horizon
 
-See [`2027-flux-devsecops-platform`](../1-projects/2027-flux-devsecops-platform.md) for the four bounded 2027 exploration spikes (SLSA/OCI verification, Flux `ResourceSet` Marketplace, `tofu-controller` + `ExternalArtifact` glue, and Zero-Trust Operational UI + Boilerplate + Agent Skills).
+See [`2027-flux-devsecops-platform`](../1-projects/2027-flux-devsecops-platform.md) for the four bounded 2027 projects (SLSA/OCI verification, Flux `ResourceSet` Marketplace, `tofu-controller` + `ExternalArtifact` glue, and Headlamp UI plugin + Boilerplate + Agent Skills).

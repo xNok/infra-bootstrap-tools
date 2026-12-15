@@ -30,6 +30,6 @@ Developer Experience ensures contributors and adopters can build, validate, rele
 
 ## Active & Planned Initiatives
 
-1. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)** (Spike 4: Operational UI & Modern DevXP)
+1. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)** (Project 4: Operational UI & Modern DevXP)
 2. **[SLSA Attestation & Release Artifact Tracking Plan](../1-projects/slsa-release-attestation-plan.md)**
 3. **[CNCF Landscape A-to-Z](../1-projects/cncf-landscape-a-to-z.md)**

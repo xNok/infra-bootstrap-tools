@@ -12,7 +12,7 @@ During a Pull Request (PR) or active development:
 - **Do not worry about formatting.** Speed and capture are the priorities here.
 
 ### 2. The Refine Phase (Publishing)
-Periodically, or when a feature or spike is complete:
+Periodically, or when a feature or project is complete:
 - Review the content in Staging.
 - **Migrate finished content** to the public documentation site at `website/content/en/docs/`.
 - Ensure the migrated content is properly formatted and integrated into the site's structure.
@@ -37,10 +37,10 @@ Once a project is completed or superseded:
 ### 📁 Projects (`1-projects/`)
 
 **Active:**
-- [2027-flux-devsecops-platform.md](./1-projects/2027-flux-devsecops-platform.md) — 2027 positioning, architecture exploration spikes (SLSA/OCI, `ResourceSet` Marketplace, `tofu-controller` + `ExternalArtifact`, Portainer-style UI & DevXP)
+- [2027-flux-devsecops-platform.md](./1-projects/2027-flux-devsecops-platform.md) — 2027 positioning & architecture exploration projects (SLSA/OCI, `ResourceSet` Marketplace, `tofu-controller` + `ExternalArtifact`, Headlamp plugin UI & DevXP)
 - [cncf-landscape-a-to-z.md](./1-projects/cncf-landscape-a-to-z.md) — Content factory & CNCF Landscape A-to-Z visibility flywheel
 
-**Proposed (Feeding 2027 Spikes):**
+**Proposed (Feeding 2027 Projects):**
 - [declarative-openziti-services.md](./1-projects/declarative-openziti-services.md) — GitOps-managed OpenZiti zero-trust overlay entities
 - [floating-tags-slsa-validation.md](./1-projects/floating-tags-slsa-validation.md) — Kyverno SHA digest + Cosign/SLSA validation for floating tags
 - [slsa-release-attestation-plan.md](./1-projects/slsa-release-attestation-plan.md) — SLSA v1.0 provenance attestations & machine-readable release tracking

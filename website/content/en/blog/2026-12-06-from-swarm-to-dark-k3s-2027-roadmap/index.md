@@ -31,7 +31,7 @@ Grounded directly in our commit history, here is the real timeline of how this p
 | **3. Polyglot Releases & Agentic Wave** | Oct 2025 – Nov 2025 | **Changesets**, MCP templates, **Pydantic AI**, **Prefect + MCP Hub**, SPIRE/Keycloak, `ibt`, Blog | Monorepo release automation + moving past `n8n` into Python agent workflows. `ibt` and `agentic/` later retired/superseded; Changesets stayed. |
 | **4. Nix, PARA & Dark K3s / Flux D2 Shift** | Jan 2026 – Oct 2026 | **Nix Flakes**, PARA, **K3s Ansible roles**, **Flux D2 OCI**, `bin/ci/` + Bats, **Conftest/OPA** | Replaced bash setup scripts with Nix, adopted Flux D2 OCI + Kind CI, and locked CI security with Conftest OPA policies. |
 | **5. Live Dark K3s, KubeOpenCode & Cleanup** | Nov 2026 – Dec 2026 | Live Dark K3s, `kubeztl`, ESO, **KubeOpenCode**, **Kyverno + Policy Reporter**, `ResourceSet`, Cosign | Production Dark K3s behind OpenZiti, `ResourceSet` tenant isolation, `xNok/kubeopencode` fork, Winter Cleanup & 2027 PARA reset. |
-| **6. The 2027 Direction** | 2027 Horizon | **Ansible** + **Flux Operator (`ResourceSet` / `ExternalArtifact`)** + **SLSA/OCI** + **`tofu-controller`** + **Boilerplate & Skills** | A small, DevSecOps-first, **Portainer-inspired** platform with 4 bounded exploration spikes & stop conditions. |
+| **6. The 2027 Direction** | 2027 Horizon | **Ansible** + **Flux Operator (`ResourceSet` / `ExternalArtifact`)** + **SLSA/OCI** + **`tofu-controller`** + **Headlamp Plugin & Skills** | A small, DevSecOps-first, **Portainer-inspired** platform with 4 bounded projects & stop conditions. |
 
 ---
 
@@ -93,7 +93,7 @@ Everything converged on a live cluster in **November–December 2026**:
 
 - **KubeOpenCode & Kyverno (`2026-11`):** Deployed **KubeOpenCode** (later upgraded to our `xNok/kubeopencode` 0.2.0 fork with `rtk`), added **Kyverno** + Kyverno Policies, built a **Flux `ResourceSet` tenant factory** with ServiceAccount impersonation, GitHub App tokens, and PSS `baseline`, and decommissioned the earlier `palette-agent` prototype.
 - **Winter Cleanup & PARA Distillation (`2026-12`):** Added **Kyverno Policy Reporter UI** on `kyverno.ziti`, automated domain release pages + **Cosign** release signing, refreshed the root README around Deliverables, and distilled our 2025–2026 project notes into `docs/3-resources/`.
-- **Closing Out December 2026:** The rest of this month stays focused on finishing cleanup, taking over maintenance of the **`xNok/kubeopencode` fork**, and running the **`cncf-landscape-a-to-z` content pipeline and newsletter** on KubeOpenCode (fully replacing Jules) before kicking off the 2027 exploration spikes next year.
+- **Closing Out December 2026:** The rest of this month stays focused on finishing cleanup, taking over maintenance of the **`xNok/kubeopencode` fork**, and running the **`cncf-landscape-a-to-z` content pipeline and newsletter** on KubeOpenCode (fully replacing Jules) before kicking off the 2027 projects next year.
 
 ---
 
@@ -113,7 +113,7 @@ Going into **2027**, I don't want a sprawling lab repo or a custom PaaS monolith
 
 ## What I Anticipate Exploring in 2027 (and How Far I'll Go)
 
-To keep this project lean and operating on a **\$0/month baseline** (Kind + GitHub Actions + GHCR + Ansible Galaxy + GitHub Pages), every 2027 exploration is a **bounded spike** with an explicit **stop condition** — feeding CI-verified code and practitioner writeups back into this site and [`cncf-landscape-a-to-z.com`](https://cncf-landscape-a-to-z.com/):
+To keep this project lean and operating on a **\$0/month baseline** (Kind + GitHub Actions + GHCR + Ansible Galaxy + GitHub Pages), every 2027 initiative is a **bounded project** with an explicit **stop condition** — feeding CI-verified code and practitioner writeups back into this site and [`cncf-landscape-a-to-z.com`](https://cncf-landscape-a-to-z.com/):
 
 ### 1. Verified Everything: OCI + SLSA + Admission Enforcement
 - **What I'll explore:** Generating **SLSA v1.0** provenance (`actions/attest-build-provenance` and `cosign attest`) across our GHCR OCI artifacts and container images, then enforcing verification via **Flux `OCIRepository.spec.verify`** and **Kyverno** (including safely tracking floating tags like `:latest` by mutating verified images to immutable `@sha256:...` digests).
@@ -127,9 +127,9 @@ To keep this project lean and operating on a **\$0/month baseline** (Kind + GitH
 - **What I'll explore:** Adding **`tofu-controller`** to `infra-addons/` and prototyping **Flux `ExternalArtifact`** as the glue bridging OpenTofu outputs and pre-hydrated configurations into downstream `Kustomization`s — while evaluating **Microsoft Radius Recipes** vs. **Flux `ResourceSet` + `tofu-controller`**.
 - **How far I'll go:** One working Kind/mock-provider Recipe POC and a clear architectural decision record. **Stop before** adopting a heavy multi-cloud control plane if Flux primitives already cover the gap.
 
-### 4. Zero-Trust Operational UI & Modern DevXP (Boilerplate + Agent Skills)
-- **What I'll explore:** Unifying the Portainer-style dark UI plane behind OpenZiti (Flux Operator UI / Headlamp + Kyverno Policy Reporter + KubeOpenCode), expanding **Gruntwork Boilerplate** remote templates (`.boilerplates/infra-addon`, `.boilerplates/k3s-fleet`), and shipping **Agent Skills (`SKILL.md`)** so humans and agents share deterministic workflows — formally retiring `ibt`.
-- **How far I'll go:** Thin, composable templates, UI links, and Agent Skills wrapping native tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Stop before** writing a custom monolithic CLI or custom React dashboard.
+### 4. Zero-Trust Operational UI & Modern DevXP (Headlamp Plugin + Boilerplate + Agent Skills)
+- **What I'll explore:** Unifying the Portainer-style dark UI and agent integration behind OpenZiti — starting by adding **Headlamp** to the cluster and experimenting with a **KubeOpenCode Headlamp plugin** alongside Flux and Kyverno Policy Reporter views. On the developer side, expanding **Gruntwork Boilerplate** remote templates (`.boilerplates/infra-addon`, `.boilerplates/k3s-fleet`) and shipping **Agent Skills (`SKILL.md`)** so humans and agents share deterministic workflows — formally retiring `ibt`.
+- **How far I'll go:** Experimenting via a Headlamp plugin plus thin, composable templates and Agent Skills wrapping native tools (`ansible-galaxy`, `flux`, `boilerplate`, `conftest`). **Stop before** writing a custom monolithic CLI or maintaining a full custom Kubernetes dashboard from scratch unless Headlamp hits hard UX limits.
 
 ---
 
@@ -139,4 +139,4 @@ From the first Caddy + Portainer commits in early 2021 through the 2025 agentic 
 
 - Day-0 Swarm & K3s roles: `ansible-galaxy collection install xnok.infra_bootstrap_tools`
 - Git-grounded timeline resource: [`docs/3-resources/project-timeline.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/3-resources/project-timeline.md)
-- 2027 roadmap & spikes: [`docs/1-projects/2027-flux-devsecops-platform.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/1-projects/2027-flux-devsecops-platform.md)
+- 2027 roadmap & projects: [`docs/1-projects/2027-flux-devsecops-platform.md`](https://github.com/xNok/infra-bootstrap-tools/blob/main/docs/1-projects/2027-flux-devsecops-platform.md)
