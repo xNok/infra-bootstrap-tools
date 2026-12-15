@@ -1,68 +1,29 @@
 ---
 type: area
-description: AI-powered workflow automation using Python agents and no-code tools
+description: Kubernetes-native coding agents (KubeOpenCode) and repo-scoped agentic automation on Dark K3s.
 related_projects:
-  - agentic-framework
-  - n8n-workflows
+  - 2027-flux-devsecops-platform
+  - floating-tags-slsa-validation
 related_resources:
-  - mcp
+  - kubeopencode
+  - flux
+  - kyverno
 ---
 
 # AI Workflow Automation
 
 ## Overview
 
-AI Workflow Automation is an area of ongoing responsibility focused on building, maintaining, and improving AI-powered automation systems. This encompasses both code-based (Python/Prefect) and no-code (n8n) approaches to creating intelligent workflows that can interact with GitHub, APIs, and other services.
+AI Workflow Automation focuses on running autonomous coding and operational agents securely inside Kubernetes via **KubeOpenCode**, superseding earlier standalone Python (`agentic/` Prefect/Pydantic AI) and `n8n` experiments.
 
 ## Scope
 
-This area covers:
-- **Agent Development**: Building AI agents with Pydantic AI
-- **Workflow Orchestration**: Using Prefect for complex workflows
-- **No-Code Automation**: Creating n8n workflows for rapid prototyping
-- **Tool Integration**: MCP servers and API connectors
-- **LLM Management**: Working with multiple LLM providers
-- **Deployment**: Local and production deployment strategies
+- **Kubernetes-Native Agent Runtime:** Operating `xNok/kubeopencode` on Dark K3s with declarative `.kubeopencode/` templates, scheduled crontasks (e.g., docs audits), and private OpenZiti UI access (`opencode.ziti`).
+- **Tenant Isolation & Identity:** Enforcing Pod Security Standards (`baseline`), scoped tenant RBAC (`registries.kubeopencode.io`), GitHub App token sync via External Secrets Operator, and multi-provider LLM credentials (`opencode-go`, Google GenAI).
+- **Supply Chain Guardrails:** Using KubeOpenCode workloads as a real-world target for Kyverno + Cosign/SLSA verification of floating container tags.
+- **Agent Skills (`SKILL.md`):** Packaging repeatable infra bootstrap and addon curation workflows as portable agent skills in the 2027 DevXP roadmap.
 
-## Key Technologies
+## Active & Planned Initiatives
 
-### Python-Based Automation
-- **Pydantic AI**: Agent framework with built-in tooling
-- **Prefect**: Workflow orchestration with retries and monitoring
-- **MCP Hub**: Centralized tool management
-- **Google Gemini / OpenAI**: LLM providers
-
-### No-Code Automation
-- **n8n**: Visual workflow builder
-- **MCP Hub Integration**: AI tool connectivity
-- **Webhook Triggers**: Event-driven automation
-- **Schedule-Based**: Cron-like automation
-
-## Core Responsibilities
-
-### Development
-1. **Agent Creation**: Design and implement new AI agents
-2. **Workflow Design**: Build orchestration flows
-3. **Tool Integration**: Connect services via MCP or direct APIs
-4. **Testing**: Validate agent behavior and workflow reliability
-5. **Documentation**: Maintain guides and examples
-
-### Operations
-1. **Monitoring**: Track workflow execution and failures
-2. **Debugging**: Troubleshoot agent and workflow issues
-3. **Optimization**: Improve performance and cost
-4. **Scaling**: Handle increased workload
-5. **Security**: Manage API keys and secrets
-
-### Innovation
-1. **Research**: Evaluate new AI models and tools
-2. **Experimentation**: Test new automation patterns
-3. **Integration**: Add support for new services
-4. **Best Practices**: Develop and document patterns
-5. **Community**: Share learnings and examples
-
-## Current Projects Using This Area
-
-1. **Agentic Framework** - Python-based AI workflows
-2. **n8n Workflows** - No-code automation platform
-
+1. **[Floating Container Tags with SHA & SLSA Validation](../1-projects/floating-tags-slsa-validation.md)**
+2. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)**

@@ -3,11 +3,10 @@ type: project
 status: proposed
 description: Architectural evaluation and implementation strategy for managing OpenZiti zero-trust overlay entities (services, configs, and policies) declaratively in GitOps
 related_projects:
-  - dark-k3s-stack
-  - install-kubeopencode-k3s
+  - 2027-flux-devsecops-platform
 related_areas:
   - security-identity
-  - kubernetes-fleet
+  - infra-orchestration
 ---
 
 # Declarative Zero-Trust Overlay Management for OpenZiti
