@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - openziti
+  # Uncomment once OIDC_ISSUER, OIDC_JWKS_ENDPOINT, and OIDC_AUDIENCE
+  # are populated in ConfigMap flux-system/cluster-env (see ../README.md).
+  # - oidc

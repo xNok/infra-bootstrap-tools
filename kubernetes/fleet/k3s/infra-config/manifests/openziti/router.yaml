@@ -1,0 +1,19 @@
+---
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiRouter
+metadata:
+  name: ziti-router
+spec:
+  zitiName: ziti-router
+  managementPolicy: Manage
+  # Guardrail: prevent Flux prune or manifest deletion from deleting the router in Ziti.
+  deletionPolicy: Orphan
+  tunnelerEnabled: true
+  advertisedAddress: "${ROUTER_ADVERTISED_HOST}"
+  port: 8442
+  enrollmentSecretRef:
+    namespace: openziti
+    name: ziti-router-enrollment
+  deployment:
+    namespace: openziti
+    serviceType: LoadBalancer

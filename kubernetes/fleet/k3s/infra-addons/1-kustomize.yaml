@@ -18,7 +18,7 @@ spec:
     - ../components/external-secrets
     - ../components/external-dns
     - ../components/openziti
-    - ../components/openziti-jobs
+    - ../components/openziti-operator
     - ../components/kyverno
 
   # Substitute cluster-specific values (e.g. CLUSTER_NAME) into the manifests before applying.

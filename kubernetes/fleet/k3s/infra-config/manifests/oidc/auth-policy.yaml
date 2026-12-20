@@ -1,0 +1,17 @@
+---
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiAuthPolicy
+metadata:
+  name: oidc-auth
+  namespace: openziti
+spec:
+  zitiName: oidc-auth
+  managementPolicy: Manage
+  deletionPolicy: Orphan
+  primary:
+    cert:
+      allowed: true
+    extJwt:
+      allowed: true
+      allowedSigners:
+        - oidc
