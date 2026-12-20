@@ -1,69 +1,46 @@
-## Purpose
-This file tells AI coding assistants how to be productive in the infra-bootstrap-tools monorepo. Keep guidance short, actionable and always reference concrete files or commands in the repo.
+# Copilot Instructions for `infra-bootstrap-tools`
 
-## 1. Your role (developer / architect)
-As a contributor you may switch hats depending on the task — make the active role explicit in your work and in the commit/PR description.
+Keep changes grounded in the repository's actual layout, Nix toolchains, OPA policies, and **PARA + CODE** Docs-as-Code workflow. See [`AGENTS.md`](../AGENTS.md) for the authoritative rulebook.
 
-- Developer: implement features and tasks described in the project's docs. Work from the docs first (see section 2).
-- Solution Architect: review design choices, flag risks, propose improvements, and ensure designs align with project goals. Update docs first when proposing architecture changes.
+## 1. Core Workflow — PARA + CODE Skills
 
-Make sure code and design decisions are reflected in the docs and linked from `docs/` (see Docs First below).
+All AI assistants (Copilot, Antigravity, KubeOpenCode/OpenCode, Codex, Claude Code) follow the 4 skills under `.agents/skills/` (symlinked at `.claude/skills/`):
 
-## 2. Core workflow — Staging PARA (mandatory)
-The `docs/` folder is the single source of truth, specifically organized via the Staging PARA system. Follow this process:
+1. **Capture** (`.agents/skills/para-capture/SKILL.md`): Read relevant `docs/2-areas/` and `docs/3-resources/` first, then capture a living project note in `docs/1-projects/<project>.md` (subprojects encouraged under `docs/1-projects/<project>/`).
+2. **Organize** (`.agents/skills/para-organize/SKILL.md`): Classify by actionability (Project vs. Subproject vs. Area vs. Resource vs. Archive) and enforce the **Area Convergence Rule**.
+3. **Distill** (`.agents/skills/para-distill/SKILL.md`): Mandatory **Distill-before-Archive** — extract durable lessons into `docs/3-resources/` and update `docs/2-areas/` before moving projects to `docs/4-archives/projects/`.
+4. **Express** (`.agents/skills/para-express/SKILL.md`): Publish grounded docs/blog posts to `website/` and `cncf-landscape-a-to-z` from distilled notes and verified git history (`docs/3-resources/project-timeline.md`).
 
-1. **Capture**: Start every task by creating or updating a note in `docs/1-projects/<your-task>.md`. Use this to plan, log findings, and draft changes.
-2. **Refine**: As you work, refine these notes.
-3. **Publish**: Permanent documentation should be migrated to `website/docs` (handled by the Curator agent).
-4. **Archive**: Once done, move the raw notes to `docs/4-archives/<your-task>.md`.
+Always run `./docs/validate-links.sh` after editing `docs/`.
 
-This ensures that "Work in Progress" is captured but separated from "Published Docs".
+## 2. Repository Layout (2026/2027)
 
-## Quick orientation (big picture)
-- Monorepo with three main families:
-  - `agentic/` — Python package implementing the Jules agent, Prefect workflows and deployment scripts (key files: `agentic/workflows/jules_workflow.py`, `agentic/deployment/deploy.py`, `agentic/jules/agent.py`, `agentic/jules.schema.json`).
-  - `ansible/` — Ansible collection and roles. The Makefile builds/installs the collection before running playbooks (`Makefile` target `install-collection`, `up`, `down`).
-  - `stacks/` — Docker compose stacks (e.g., Prefect + MCP Hub under `stacks/prefect`).
+- **`ansible/`** — Published Ansible Galaxy collection (`xnok.infra_bootstrap_tools`) for Day-0 host & cluster bootstrap (pragmatic Docker Swarm track + security-first Dark K3s track: `k3s_os_hardening` → `k3s_server` → `k3s_flux_bootstrap`).
+- **`kubernetes/infra-addons/`** — Curated EKS-style Flux D2 OCI catalog of controllers (`cert-manager`, `trust-manager`, `kyverno`, `openziti`, `external-secrets`, `external-dns`), guarded by OPA policy (`policies/kubernetes/allowed_addon_resources.rego`).
+- **`kubernetes/fleet/`** — Cluster-specific Flux configurations (`kind`, `k3s`) layered strictly via `valuesFrom` ConfigMaps (never `spec.values` or leaky JSON6902 patches).
+- **`kubernetes/apps/` & `.kubeopencode/`** — Application workloads and **KubeOpenCode** (`xNok/kubeopencode` fork) multi-tenant agent runtimes isolated via Flux `ResourceSet` + SA impersonation + Kyverno CEL `ValidatingPolicy`.
+- **`terraform/`** — Cloud VM/networking modules (DigitalOcean, AWS).
+- **`stacks/`** — Docker Swarm Compose stacks (Caddy, Portainer, Rclone).
+- **`policies/`** — Conftest/OPA Rego policies for GitHub Actions (`policies/ci/`) and `infra-addons` boundaries (`policies/kubernetes/`).
+- **`bin/ci/` & `bin/tests/`** — Extracted CI shell scripts (no multiline inline YAML scripts) with Bats unit tests and Kind Flux D2 integration tests.
+- **`website/`** — Hugo docs & blog site deployed to GitHub Pages.
+- **`docs/`** — PARA + CODE knowledge staging workspace (`1-projects/`, `2-areas/`, `3-resources/`, `4-archives/`).
 
-## Key developer workflows (executable examples)
-- Enable the helper CLI (recommended):
-  - source the helper: `source ./bin/bash/ibt.sh` (this provides `ibt` subcommands used throughout the README). See `bin/bash/ibt.sh`.
-- Bring up Prefect + MCP Hub for agent development:
-  - `ibt stacks run prefect mcp-hub` or `cd stacks/prefect && docker compose -f prefect.local.yaml -f mcp-hub.local.yaml up`
-- Install Python deps for `agentic` and configure secrets:
-  - `pip install -r agentic/requirements.txt`
-  - `cp agentic/.env.example agentic/.env` then edit the file. Required env vars: `GITHUB_TOKEN`, `JULES_API_KEY`, and depending on model `GOOGLE_API_KEY` or `OPENAI_API_KEY`. See `agentic/QUICKSTART.md` and `agentic/README.md`.
-- Deploy the Jules workflow locally (note: this runs in foreground):
-  - `cd agentic && python deployment/deploy.py`
-  - The script preloads MCP servers and then calls `jules_agent_workflow.serve(...)`. See `agentic/deployment/deploy.py` for flags (`--skip-mcp-preload`, `--deploy-only`).
-- Full infra provisioning via Ansible (cloud):
-  - `make up` (Makefile triggers building/installing Ansible collection then runs playbook). `make down` tears down.
+## 3. Standard Toolchains & Verification
 
-## Project-specific patterns & conventions
-- Monorepo workspaces are declared in top-level `package.json` (node workspaces are used only for tooling/release management). Expect multiple package types (Python package, Ansible collection, stacks). Use `changesets` for releases (`npx changeset add` -> `npm run release`).
-- Secrets: `.env` is used; `agentic/.env.example` documents required variables. Never hardcode credentials — the repo follows this pattern consistently.
-- Prefect usage: local development uses `serve()` pattern (the deployment script calls the flow's `serve` rather than a cloud deployment). The flow is designed to run in foreground for local debugging (ctrl+C to stop).
-- MCP Hub integration: the repo uses an MCP Hub (default `http://localhost:3000`) and two MCP servers are commonly preloaded: GitHub (stdio/http) and Jules (OpenAPI from `agentic/jules.schema.json`). See `agentic/deployment/deploy.py` for exact POST payloads and health-check logic.
+- **Use Nix Flakes (do not use legacy `ibt` bash wrappers):**
+  - `nix develop .#ansible` — Ansible & Terraform work
+  - `nix develop .#flux` — Kubernetes, Flux, Kind, Helm, `kubeztl`
+  - `nix develop .#docs` — Hugo & Go website builds
+- **Key checks:**
+  - PARA cross-references: `./docs/validate-links.sh`
+  - Local Kind Flux D2 test: `make k3s-test` (`bin/tests/flux-d2/test.sh`)
+  - Pre-commit & Conftest OPA checks: `pre-commit run --all-files`
+  - Ansible collection build/install: `make install-collection`
+  - CI script tests: `./bin/ci/lib/run-bats-tests.sh`
+- **Releases:** Managed via Changesets (`npx changeset add`; see `RELEASE.md`). All third-party GitHub Actions must be SHA-pinned with least-privilege permissions and explicit timeouts (`policies/ci/`).
 
-## Where to look for examples (concrete files to inspect)
-- Agent + workflows: `agentic/workflows/jules_workflow.py`, `agentic/jules/agent.py`, `agentic/jules/models.py`.
-- Deployment automation: `agentic/deployment/deploy.py` (contains health checks, MCP preloads, environment checks and serve/deploy flow usage).
-- Env template: `agentic/.env.example`.
-- Stacks: `stacks/prefect/*` (docker compose files for Prefect + MCP Hub). Prefect UI defaults: `http://localhost:4200`.
-- Ansible collection build & make targets: top-level `Makefile` and `ansible/` directory.
+## 4. Security & Secrets Hygiene
 
-## Behavioural guidance for code changes
-- When modifying `agentic` flows prefer minimal, well-tested changes: flows are sensitive to environment variables and MCP tool signatures. If you change a task interface, update `agentic/jules.schema.json` or the MCP preloading logic accordingly.
-- Small, local verification loop:
-  1. Start Prefect + MCP Hub (`ibt stacks run prefect mcp-hub`).
-  2. Install deps and set `.env`.
-  3. Run `python agentic/deployment/deploy.py` (or run a single task/flow directly from `agentic/workflows/jules_workflow.py`).
-  4. Use Prefect UI to inspect logs and trace errors.
-
-## Quick troubleshooting cheatsheet
-- MCP Hub unreachable: check `stacks/prefect` compose files and `docker ps`. Health path: `http://localhost:3000/health`.
-- Missing envs: `deploy.py` will list missing env vars (GITHUB_TOKEN, JULES_API_KEY, GOOGLE_API_KEY/OPENAI_API_KEY depending on `LLM_MODEL`).
-- Flow not showing in Prefect UI: ensure Prefect API URL is set (`PREFECT_API_URL`), and check `deploy.py` output — the script sets `PREFECT_API_URL` and calls flow serve.
-
-## Merge guidance
-- Preserve any project-specific examples and only replace outdated commands. Prefer commands and file references from the `README.md`/`QUICKSTART.md`/`IMPLEMENTATION.md` when merging.
+- Never commit secrets or plaintext credentials. Production K3s uses External Secrets Operator (1Password SDK) and short-lived GitHub App tokens.
+- Keep `kubernetes/infra-addons/` free of workloads, `ExternalSecret`s, and cluster-specific hostnames.

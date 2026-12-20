@@ -2,26 +2,30 @@
 
 This directory serves as the **Staging Area** for our "Docs as Code" workflow, organized using a hybrid PARA (Projects, Areas, Resources, Archives) method.
 
-## Workflow Overview
+## Workflow Overview (PARA + CODE)
 
-We separate "Work in Progress" (Staging) from "Published Docs" (Website). This folder (`docs`) is where knowledge is captured and refined before publication.
+We separate "Work in Progress" (Staging in `docs/`) from "Published Docs" (`website/`). Every task flows through Tiago Forte's **CODE** lifecycle, supported by cross-agent skills under `.agents/skills/` (symlinked at `.claude/skills/`):
 
-### 1. The Capture Phase (Drafting)
-During a Pull Request (PR) or active development:
-- **Drop raw notes, logs, or diagrams** directly into `1-projects/<current-task>.md` (one markdown file per project at the root of `1-projects/`, with an optional `<current-task>/` directory for extra assets).
-- **Do not worry about formatting.** Speed and capture are the priorities here.
+### 1. Capture (`.agents/skills/para-capture/SKILL.md`)
+During a Pull Request (PR) or active exploration:
+- Read relevant `2-areas/` and `3-resources/` first.
+- Capture a living note in `1-projects/<current-task>.md` (one root markdown file per project; subprojects and supporting assets live inside `1-projects/<current-task>/`).
+- Include goal, `related_areas`, hypotheses/trade-offs, stop condition, and verification gate.
 
-### 2. The Refine Phase (Publishing)
-Periodically, or when a feature or project is complete:
-- Review the content in Staging.
-- **Migrate finished content** to the public documentation site at `website/content/en/docs/`.
-- Ensure the migrated content is properly formatted and integrated into the site's structure.
+### 2. Organize (`.agents/skills/para-organize/SKILL.md`)
+Route notes by **actionability**, not by topic:
+- **Area Convergence Rule:** Once an Area exists, every Project must declare `related_areas` and converge its lasting decisions back into those Areas.
+- Keep this index in sync and verify with `./docs/validate-links.sh`.
 
-### 3. The Archive Phase (Distill Before Archiving)
+### 3. Distill (`.agents/skills/para-distill/SKILL.md`) — *Mandatory Before Archiving*
 Once a project is completed or superseded:
-- **Distill first, archive second:** Before moving a file out of `1-projects/`, extract its enduring lessons, gotchas, architectural decisions, and tool workflows into the relevant `3-resources/` and `2-areas/` notes so operational knowledge compounds over time rather than disappearing into archives.
-- **Move the original project notes** from `1-projects/` to `4-archives/projects/`.
-- Update cross-references in `2-areas/`, `3-resources/`, and remaining `1-projects/`, then verify with `./docs/validate-links.sh`.
+- **Distill first, archive second:** Extract enduring lessons, gotchas, architectural decisions, and tool workflows into the relevant `3-resources/` and `2-areas/` notes so operational knowledge compounds rather than disappearing into archives.
+- Move the original project notes with `git mv` from `1-projects/` to `4-archives/projects/`.
+- Update cross-references and verify with `./docs/validate-links.sh`.
+
+### 4. Express (`.agents/skills/para-express/SKILL.md`)
+Periodically, or when distilled knowledge is verified:
+- Publish refined docs to `website/content/en/docs/`, retrospectives/case studies to `website/content/en/blog/`, or `cncf-landscape-a-to-z` content strictly grounded in distilled notes, live code, and git history (`3-resources/project-timeline.md`).
 
 ## Folder Structure
 
@@ -39,9 +43,11 @@ Once a project is completed or superseded:
 **Active:**
 - [2027-flux-devsecops-platform.md](./1-projects/2027-flux-devsecops-platform.md) — 2027 positioning & architecture exploration projects (SLSA/OCI, `ResourceSet` Marketplace, `tofu-controller` + `ExternalArtifact`, Headlamp plugin UI & DevXP)
 - [cncf-landscape-a-to-z.md](./1-projects/cncf-landscape-a-to-z.md) — Content factory & CNCF Landscape A-to-Z visibility flywheel
+- [para-code-agent-skills.md](./1-projects/para-code-agent-skills.md) — Cross-agent PARA + CODE skills (`.agents/skills/para-*`) and updated agent instructions
 
 **Proposed (Feeding 2027 Projects):**
 - [declarative-openziti-services.md](./1-projects/declarative-openziti-services.md) — GitOps-managed OpenZiti zero-trust overlay entities
+- [evaluate-openziti-operator.md](./1-projects/evaluate-openziti-operator.md) — Evaluation of `alialjaffer/openziti-operator` for declarative OpenZiti management
 - [floating-tags-slsa-validation.md](./1-projects/floating-tags-slsa-validation.md) — Kyverno SHA digest + Cosign/SLSA validation for floating tags
 - [slsa-release-attestation-plan.md](./1-projects/slsa-release-attestation-plan.md) — SLSA v1.0 provenance attestations & machine-readable release tracking
 

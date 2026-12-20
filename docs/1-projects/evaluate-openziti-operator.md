@@ -3,7 +3,8 @@ type: project
 status: evaluating
 description: Evaluation of alialjaffer/openziti-operator as a declarative replacement for imperative OpenZiti Kubernetes scripts and analysis of Gateway API compatibility
 related_projects:
-  - dark-k3s-stack
+  - 2027-flux-devsecops-platform
+  - declarative-openziti-services
 related_areas:
   - infra-orchestration
   - security-identity
