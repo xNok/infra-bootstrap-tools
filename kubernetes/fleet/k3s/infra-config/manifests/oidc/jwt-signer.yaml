@@ -1,0 +1,17 @@
+---
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiJwtSigner
+metadata:
+  name: oidc
+spec:
+  zitiName: oidc
+  managementPolicy: Manage
+  deletionPolicy: Orphan
+  createAuthPolicy: false
+  audience: "${OIDC_AUDIENCE}"
+  claimsProperty: "${OIDC_CLAIMS_PROPERTY:=email}"
+  useExternalId: true
+  keys:
+    jwksEndpoint:
+      issuer: "${OIDC_ISSUER}"
+      url: "${OIDC_JWKS_ENDPOINT}"

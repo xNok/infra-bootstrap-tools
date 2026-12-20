@@ -1,0 +1,20 @@
+---
+apiVersion: ziti.alialjaffer.com/v1alpha1
+kind: ZitiConnection
+metadata:
+  name: default
+spec:
+  managementUrl: https://openziti-ziti-controller-client.openziti.svc.cluster.local:1280/edge/management/v1
+  caBundle:
+    configMapRef:
+      namespace: openziti
+      name: openziti-ziti-controller-ctrl-plane-cas
+      key: ctrl-plane-cas.crt
+  auth:
+    updb:
+      secretRef:
+        namespace: openziti
+        name: ziti-operator-credential
+  roleScope: Namespaced
+  hostingRouters:
+    - ziti-router

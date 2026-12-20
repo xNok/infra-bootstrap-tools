@@ -1,0 +1,20 @@
+---
+# Pre-created Service so ExternalDNS annotations are preserved.
+# openziti-operator explicitly leaves an existing Service of the same name untouched.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ziti-router
+  namespace: openziti
+  annotations:
+    external-dns.kubernetes.io/hostname: "${ROUTER_ADVERTISED_HOST}"
+    external-dns.alpha.kubernetes.io/hostname: "${ROUTER_ADVERTISED_HOST}"
+spec:
+  type: LoadBalancer
+  selector:
+    app: ziti-router
+  ports:
+    - name: ziti
+      port: 8442
+      targetPort: 8442
+      protocol: TCP
