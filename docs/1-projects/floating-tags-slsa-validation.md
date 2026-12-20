@@ -3,11 +3,11 @@ type: project
 status: proposed
 description: Architecture and tooling evaluation for validating floating container tags with SHA digests and SLSA provenance in GitOps pipelines
 related_projects:
-  - install-kubeopencode-k3s
-  - dark-k3s-stack
+  - 2027-flux-devsecops-platform
+  - slsa-release-attestation-plan
 related_areas:
   - security-identity
-  - kubernetes-fleet
+  - infra-orchestration
 ---
 
 # Floating Container Tags with SHA & SLSA Provenance Validation

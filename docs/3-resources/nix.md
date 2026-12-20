@@ -2,7 +2,7 @@
 type: resource
 description: Reproducible development environments and declarative package management
 related_projects:
-  - ibt-nix-refactor
+  - 2027-flux-devsecops-platform
 related_areas:
   - developer-experience
 ---
@@ -197,8 +197,8 @@ shellHook = ''
 ## Resources
 
 ### Internal Documentation
-- [Main README - Nix Section](../../README.md#nix-shell)
-- [IBT Project Documentation](../1-projects/ibt-nix-refactor.md)
+- [Main README - Nix Section](../../README.md)
+- [2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)
 
 ### External Links
 - [Nix Manual](https://nixos.org/manual/nix/stable/)
@@ -261,8 +261,20 @@ Nix provides Python, pip creates venv:
 
 ## Related Resources
 
-- [IBT/Nix Refactor Project](../1-projects/ibt-nix-refactor.md) - Active development of Nix integration
 - [Developer Experience Area](../2-areas/developer-experience.md) - Broader developer tooling context
+- [GitHub Actions CI Resource](./github-actions-ci.md) - Using Nix devShells and `CI` guards in workflows
+
+## Nix in CI/CD & Flox Evaluation Lessons
+
+### Nix as Single Source of Truth in CI
+- **Setup:** Use `DeterminateSystems/nix-installer-action` + `magic-nix-cache-action` with job-level `defaults.run.shell: nix develop .#<shell> --command bash -eo pipefail {0}` rather than mixing `actions/setup-python` / `actions/setup-node` or containerized wrapper actions (which break local `ansible-lint` FQCN resolution).
+- **Guard `shellHook` for `CI`:** Because job-level `defaults.run.shell` runs `shellHook` on every step, interactive installs (`tenv`, `pip`, `ansible-galaxy`, `pre-commit`) must be wrapped in `if [ -z "${CI:-}" ]; then ... fi`.
+- **Know when to skip Nix:** Pure Docker/Cosign or Node/Changesets release workflows run faster on native GitHub runners without Nix startup overhead.
+- **Custom Packages (`bin/nix/pkgs/kubeztl.nix`):** Project-specific binaries like `kubeztl` follow `pkgs.callPackage` conventions cleanly inside `bin/nix/common.nix`.
+
+### Flox Evaluation (`.flox/env/manifest.toml`)
+- We evaluated **Flox** as a TOML-based front-end to Nix (`[install]`, `[vars]`, `[hook]` vs `[profile]`), noting its clean separation between portable activation setup (`[hook]`) and user shell decoration (`[profile]`).
+- **Decision:** Kept **Nix Flakes (`flake.nix`)** as the primary standard because task-focused devShells (`.#ansible`, `.#flux`, `.#docs`, `.#full`), custom derivations (`kubeztl.nix`), and CI `nix develop` integration are already mature and zero-extra-dependency across Linux, macOS, and Codespaces.
 
 ## Conceptual Evolution: From Docker/Bash to Nix
 

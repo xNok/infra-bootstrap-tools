@@ -1,90 +1,34 @@
 ---
 type: area
-description: Current standard for container orchestration using Docker Swarm, maintained and operational
+description: Dual-track container orchestration and Day-0/Day-1 bootstrapping across Dark K3s (Flux OCI flagship) and Docker Swarm (pragmatic track).
 related_projects:
-  - docker-swarm-env
-  - openziti-mesh
-  - k3s-migration
+  - 2027-flux-devsecops-platform
+  - declarative-openziti-services
 related_resources:
-  - ansible
-  - terraform
+  - k3s
+  - flux
   - caddy
   - portainer
+  - openziti
+  - kyverno
 ---
 
 # Infrastructure Orchestration
 
 ## Overview
 
-Infrastructure Orchestration is an ongoing area of responsibility focused on managing the deployment, scaling, and maintenance of containerized applications and infrastructure services. This area currently centers on Docker Swarm as the primary orchestration platform, with future exploration into K3s/Kubernetes.
+Infrastructure Orchestration is the ongoing responsibility for bootstrapping hosts and operating container platforms across two complementary tracks:
+- **Dark K3s + Flux D2 GitOps (Flagship):** Security-first Kubernetes platform bootstrapped via Ansible (`k3s_os_hardening` → `k3s_server` → `k3s_flux_bootstrap`) and managed via Flux Operator OCI artifacts (`kubernetes/infra-addons/` & `kubernetes/fleet/`).
+- **Docker Swarm (Pragmatic Track):** Low-overhead, single-binary orchestration (`docker`, `docker_swarm_*`, Caddy, Portainer, Rclone) maintained for minimalist homelabs and low-spec nodes.
 
 ## Scope
 
-This area encompasses:
-- **Container Orchestration**: Docker Swarm cluster management
-- **Service Deployment**: Application stack management
-- **Infrastructure as Code**: Ansible and Terraform automation
-- **Networking**: Overlay networks and ingress routing
-- **Storage**: Volume management and persistent data
-- **High Availability**: Multi-node deployments and failover
+- **Day-0 Host & Cluster Bootstrap (`ansible/`):** Maintaining the `xnok.infra_bootstrap_tools` Ansible Collection (Terraform/cloud provisioning, UFW/OS hardening, Docker Swarm, K3s, and Flux bootstrap).
+- **Day-1 Managed Add-ons (`kubernetes/infra-addons/`):** Curating OPA-guarded, Cosign-signed Kustomize Components (`cert-manager`, `trust-manager`, `kyverno`, `openziti`, `external-secrets`, etc.) reconciled via Flux Operator.
+- **Ingress & Perimeter:** Caddy with automated TLS on Swarm; zero-public-port OpenZiti mesh and `external-dns` on Dark K3s.
+- **Operational UI & Verification:** Portainer on Swarm; Flux Operator UI / Policy Reporter / KubeOpenCode over OpenZiti on K3s, with ephemeral Kind + local OCI registry tests (`make k3s-test`).
 
-## Key Technologies
+## Active & Planned Initiatives
 
-### Current Stack (Docker Swarm)
-- **Docker Swarm**: Built-in orchestration
-- **Caddy**: Reverse proxy with automatic HTTPS
-- **Portainer**: Web-based management UI
-- **Ansible**: Configuration management
-- **Terraform**: Infrastructure provisioning
-- **Rclone**: Cloud storage driver
-
-### Future Exploration (K3s)
-- **K3s**: Lightweight Kubernetes
-- **Helm**: Package manager
-- **Traefik/NGINX**: Ingress controllers
-- **Longhorn**: Distributed storage
-- **Cert-Manager**: Certificate automation
-
-## Core Responsibilities
-
-### Cluster Management
-1. **Provisioning**: Set up new infrastructure with Terraform
-2. **Configuration**: Configure nodes with Ansible
-3. **Monitoring**: Track cluster health and performance
-4. **Scaling**: Add/remove nodes as needed
-5. **Upgrades**: Update Docker and system packages
-
-### Service Management
-1. **Deployment**: Deploy application stacks
-2. **Updates**: Rolling updates and rollbacks
-3. **Scaling**: Horizontal scaling of services
-4. **Configuration**: Manage configs and secrets
-5. **Troubleshooting**: Debug service issues
-
-### Infrastructure Automation
-1. **Ansible Roles**: Maintain and update roles
-2. **Playbooks**: Create reusable automation
-3. **CI/CD**: Automated testing and deployment
-4. **Documentation**: Keep guides up to date
-5. **Templates**: Boilerplates for common patterns
-
-### Networking
-1. **Overlay Networks**: Design and implement networks
-2. **Ingress Routing**: Configure Caddy routes
-3. **DNS Management**: Domain and subdomain setup
-4. **SSL/TLS**: Automatic certificate management
-5. **Load Balancing**: Service discovery and balancing
-
-### Storage
-1. **Volume Management**: Local and remote volumes
-2. **Backup/Restore**: Data protection strategies
-3. **Cloud Storage**: Rclone integration
-4. **Performance**: Optimize I/O performance
-5. **Capacity Planning**: Monitor and plan storage needs
-
-## Current Projects Using This Area
-
-1. **Docker Swarm Environment** - Primary orchestration platform
-2. **OpenZiti Mesh** - Overlay network on Swarm
-3. **K3s Migration** - Future orchestration platform
-
+1. **[2027 Flux DevSecOps Platform](../1-projects/2027-flux-devsecops-platform.md)** — Evolving `infra-addons` into a Flux-native marketplace (`ResourceSet`, `ExternalArtifact`, `tofu-controller`).
+2. **[Declarative OpenZiti Services](../1-projects/declarative-openziti-services.md)** — Managing overlay entities declaratively in GitOps alongside cluster workloads.
